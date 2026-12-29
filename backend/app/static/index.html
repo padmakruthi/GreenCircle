@@ -186,8 +186,26 @@
     }
     .comm-card-member { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfa; }
 
-    /* Landing / Login */
-    .login-shell { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+    /* Smooth Parallax Layers */
+    .login-shell { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); position: relative; overflow-x: hidden; }
+    .parallax-layer { will-change: transform; transition: transform 0.12s ease-out; }
+    .p-orb { position: fixed; border-radius: 999px; pointer-events: none; z-index: 0; filter: blur(60px); opacity: 0.45; }
+    .p-orb-1 { width: 420px; height: 420px; background: radial-gradient(circle, #d7f4b5, transparent 70%); top: -110px; right: -80px; }
+    .p-orb-2 { width: 380px; height: 380px; background: radial-gradient(circle, rgba(24,172,118,0.38), transparent 70%); bottom: 6%; left: -90px; }
+    .p-orb-3 { width: 260px; height: 260px; background: radial-gradient(circle, rgba(3,46,28,0.16), transparent 70%); top: 44%; left: 42%; }
+    [data-theme="dark"] .p-orb-1 { background: radial-gradient(circle, rgba(215,244,181,0.18), transparent 70%); }
+    [data-theme="dark"] .p-orb-2 { background: radial-gradient(circle, rgba(24,172,118,0.22), transparent 70%); }
+    .login-nav, .login-hero, .story-strip, .team-strip { position: relative; z-index: 2; }
+    .team-strip {
+      max-width: 1240px; width: 100%; margin: 0 auto 38px; padding: 0 28px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .team-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
+      border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+      font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
+    }
+    @media (prefers-reduced-motion: reduce) { .parallax-layer { transform: none !important; transition: none; } }
     .login-nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 34px; border-bottom: 1px solid var(--line); background: var(--surface); }
     .login-hero { max-width: 1240px; width: 100%; margin: 0 auto; padding: 36px 28px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: start; }
     .hero-title { font-size: clamp(38px, 5vw, 60px); font-weight: 800; line-height: 0.98; letter-spacing: -0.045em; margin: 16px 0; }
@@ -725,6 +743,9 @@ function renderLogin() {
   const isReg = state.authMode === "register";
   return `
   <div class="login-shell">
+    <div class="p-orb p-orb-1 parallax-layer" data-px="28" data-py="18"></div>
+    <div class="p-orb p-orb-2 parallax-layer" data-px="-24" data-py="-14"></div>
+    <div class="p-orb p-orb-3 parallax-layer" data-px="14" data-py="-22"></div>
     <nav class="login-nav">
       <div class="brand" style="padding:0">${gcLogoSVG(false)}
         <div class="brand-word"><div class="top" style="color:var(--ink)">GreenCircle</div><div class="sub" style="color:var(--forest)">Carbon Action OS · Hyderabad</div></div>
@@ -797,9 +818,17 @@ function renderLogin() {
         `}
       </div>
     </section>
-    <section class="story-strip">
+    <section class="story-strip parallax-layer" data-px="6" data-py="0">
       ${[["01","Measure"],["02","Identify"],["03","Recommend"],["04","Act"],["05","Verify"],["06","Reduce"]].map(([n,t])=>`<div class="story-step"><span>${n}</span><strong>${t}</strong></div>`).join("")}
     </section>
+    <footer class="team-strip">
+      <div class="pill-row">
+        <span class="micro" style="color:var(--muted)">Built By</span>
+        <span class="team-pill"><span class="avatar dark" style="width:24px;height:24px;font-size:9px">BK</span>B P S KRUTHI</span>
+        <span class="team-pill"><span class="avatar" style="width:24px;height:24px;font-size:9px">BN</span>B NAVYA SRI</span>
+      </div>
+      <span style="font-size:11.5px;color:var(--muted)">GreenCircle · Hyderabad Pilot · Awareness becomes measurable impact</span>
+    </footer>
   </div>`;
 }
 
@@ -1517,6 +1546,27 @@ async function attEv(id, title="") { try { await req(`/events/${id}/attendance`,
 async function redeem(id) { try { const res = await req(`/rewards/${id}/redeem`, { method: "POST" }); await loadCommunities(); await loadAll(); render(); toast(`Voucher: ${res.voucher_code}`); } catch (e) { toast(e.message, true); } }
 async function approveMem(id) { try { await req(`/communities/${state.activeComm.id}/members/${id}`, { method: "PATCH", body: JSON.stringify({ status: "ACTIVE" }) }); await loadAll(); render(); toast("Member activated!"); } catch (e) { toast(e.message, true); } }
 async function updateSlider(k, v) { state.sliders[k] = Number(v); const cid = state.activeComm.id; state.scenario = await req(`/communities/${cid}/impact/scenario?carpool_adoption_pct=${state.sliders.carpool_adoption_pct}&electricity_cut_pct=${state.sliders.electricity_cut_pct}&waste_compost_pct=${state.sliders.waste_compost_pct}&water_cut_pct=${state.sliders.water_cut_pct}`); render(); }
+
+(function bindParallax() {
+  let mx = 0, my = 0, sy = 0, ticking = false;
+  const apply = () => {
+    document.querySelectorAll(".parallax-layer").forEach(el => {
+      const px = Number(el.dataset.px || 0);
+      const py = Number(el.dataset.py || 0);
+      const x = mx * px;
+      const y = my * py + sy * (py * 0.012);
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    });
+    ticking = false;
+  };
+  const schedule = () => { if (!ticking) { ticking = true; requestAnimationFrame(apply); } };
+  window.addEventListener("mousemove", e => {
+    mx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+    my = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+    schedule();
+  }, { passive: true });
+  window.addEventListener("scroll", () => { sy = window.scrollY || 0; schedule(); }, { passive: true });
+})();
 
 (async function boot() {
   document.documentElement.setAttribute("data-theme", state.theme);
