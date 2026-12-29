@@ -17,6 +17,7 @@ L.Icon.Default.mergeOptions({
 
 // Hyderabad hub-level coordinates only (privacy-safe: never exposes exact home addresses)
 const HUB_PRESETS = [
+  { label: "Dundigal Hub (Current Location)", lat: 17.5546, lng: 78.4193 },
   { label: "Hitech City Metro Hub", lat: 17.4435, lng: 78.3870 },
   { label: "KPHB Metro Hub", lat: 17.4933, lng: 78.3996 },
   { label: "Mehdipatnam Pillar Hub", lat: 17.3951, lng: 78.4310 },

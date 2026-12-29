@@ -252,7 +252,25 @@ def seed_demo_data(db: Session) -> None:
         is_recurring=True,
         status=RideStatus.OPEN,
     )
-    db.add_all([r1, r2, r3, r4, r_col])
+    # Live route from Dundigal (North Hyderabad) -> Gachibowli Campus Gate
+    r_dundigal = Ride(
+        community_id=college.id,
+        driver_id=rohan.id,
+        origin="Dundigal Hub (Current Location)",
+        origin_lat=17.5546,
+        origin_lng=78.4193,
+        destination="Gachibowli Campus Gate",
+        dest_lat=17.4401,
+        dest_lng=78.3489,
+        departure_time=now + timedelta(days=1, hours=1, minutes=30),
+        available_seats=3,
+        total_seats=3,
+        vehicle_type="EV Car",
+        distance_km=20.8,
+        is_recurring=True,
+        status=RideStatus.OPEN,
+    )
+    db.add_all([r1, r2, r3, r4, r_col, r_dundigal])
     db.flush()
 
     db.add_all(

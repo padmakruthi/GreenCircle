@@ -222,6 +222,7 @@ const CAT_COLORS = { TRANSPORT: "#032e1c", ELECTRICITY: "#18ac76", WASTE: "#6d28
 
 // Hub-level privacy-safe coordinates (Hyderabad Pilot Corridors — never home addresses!)
 const HUBS = [
+  { id: "dundigal", label: "Dundigal Hub (Current Location)", short: "Dundigal", lat: 17.5546, lng: 78.4193, type: "RESIDENTIAL", tag: "Your Current Hub (North Hyd)" },
   { id: "hitech", label: "Hitech City Metro Hub", short: "Hitech City", lat: 17.4435, lng: 78.3870, type: "TRANSIT", tag: "Metro Blue Line Hub" },
   { id: "kphb", label: "KPHB Metro Hub", short: "KPHB Metro", lat: 17.4933, lng: 78.3996, type: "RESIDENTIAL", tag: "North Student Hub" },
   { id: "mehdipatnam", label: "Mehdipatnam Pillar Hub", short: "Mehdipatnam", lat: 17.3951, lng: 78.4310, type: "RESIDENTIAL", tag: "South Pickup Hub" },
@@ -235,7 +236,7 @@ const state = {
   token: localStorage.getItem("gc_token") || "",
   user: null, communities: [], activeComm: null,
   tab: "dashboard",
-  myHomeHub: localStorage.getItem("gc_hyd_hub") || "Hitech City Metro Hub",
+  myHomeHub: localStorage.getItem("gc_hyd_hub_v2") || "Dundigal Hub (Current Location)",
   theme: localStorage.getItem("gc_theme") || "light",
   gmapsKey: localStorage.getItem("gc_gmaps_key") || "",
   showGmapsConfig: false,
@@ -330,7 +331,7 @@ function detectMyLocation() {
         if (d < bestD) { bestD = d; best = h; }
       }
       state.myHomeHub = best.label;
-      localStorage.setItem("gc_hyd_hub", best.label);
+      localStorage.setItem("gc_hyd_hub_v2", best.label);
       state.detectedInfo = bestD <= 40
         ? `Nearest hub detected: ${best.short} (~${bestD.toFixed(1)} km away · GPS kept private)`
         : `Location outside Hyderabad pilot (~${bestD.toFixed(0)} km) — snapped to ${best.short}`;
@@ -459,11 +460,11 @@ async function login(email, password, preferType = null) {
     const res = await req("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
     state.token = res.access_token; localStorage.setItem("gc_token", res.access_token);
     state.user = res.user;
-    if (email.startsWith("aarav")) state.myHomeHub = "Hitech City Metro Hub";
+    if (email.startsWith("aarav")) state.myHomeHub = "Dundigal Hub (Current Location)";
     if (email.startsWith("priya")) state.myHomeHub = "KPHB Metro Hub";
     if (email.startsWith("meera")) state.myHomeHub = "Sunrise Colony Gate, Kondapur";
-    if (email.startsWith("admin")) state.myHomeHub = "Mehdipatnam Pillar Hub";
-    localStorage.setItem("gc_hyd_hub", state.myHomeHub);
+    if (email.startsWith("admin")) state.myHomeHub = "Dundigal Hub (Current Location)";
+    localStorage.setItem("gc_hyd_hub_v2", state.myHomeHub);
     await loadCommunities(preferType);
     await loadAll();
     render();
@@ -551,7 +552,7 @@ async function loadAll() {
 
 /* ---- Interactive Hyderabad Carpool & Community Hub Map (100% Offline Animated SVG!) ---- */
 function projectCoord(lat, lng) {
-  const minLat = 17.376, maxLat = 17.515;
+  const minLat = 17.376, maxLat = 17.578;
   const minLng = 78.328, maxLng = 78.522;
   const W = 760, H = 400;
   const x = ((lng - minLng) / (maxLng - minLng)) * (W - 96) + 48;
@@ -682,8 +683,8 @@ async function registerNewPerson(name, email, password, inviteCode, hubLabel) {
     const res = await req("/auth/register", { method: "POST", body: JSON.stringify({ name, email, password }) });
     state.token = res.access_token; localStorage.setItem("gc_token", res.access_token);
     state.user = res.user;
-    state.myHomeHub = hubLabel || "Hitech City Metro Hub";
-    localStorage.setItem("gc_hyd_hub", state.myHomeHub);
+    state.myHomeHub = hubLabel || "Dundigal Hub (Current Location)";
+    localStorage.setItem("gc_hyd_hub_v2", state.myHomeHub);
     const joined = await req("/communities/join", { method: "POST", body: JSON.stringify({ invite_code: inviteCode, consent_ride_sharing: true }) });
     await loadCommunities();
     state.activeComm = state.communities.find(c => c.id === joined.id) || joined;
@@ -1476,7 +1477,7 @@ function render() {
 }
 
 async function setMyHub(label) {
-  state.myHomeHub = label; localStorage.setItem("gc_hyd_hub", label);
+  state.myHomeHub = label; localStorage.setItem("gc_hyd_hub_v2", label);
   await refreshMatches();
   toast("Personalized hub set to " + label + "!");
 }
