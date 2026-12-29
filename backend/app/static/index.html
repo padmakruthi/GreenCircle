@@ -237,6 +237,7 @@ const state = {
   user: null, communities: [], activeComm: null,
   tab: "dashboard",
   myHomeHub: localStorage.getItem("gc_hyd_hub_v2") || "Dundigal Hub (Current Location)",
+  destFilter: "",
   theme: localStorage.getItem("gc_theme") || "light",
   gmapsKey: localStorage.getItem("gc_gmaps_key") || "",
   showGmapsConfig: false,
@@ -508,7 +509,7 @@ async function loadAll() {
       req(`/communities/${cid}/recommendations`),
       req(`/communities/${cid}/actions`),
       req(`/rides?community_id=${cid}`),
-      req(`/rides/matches?community_id=${cid}&origin=${encodeURIComponent(homeObj.short)}&destination=${destKw}&origin_lat=${homeObj.lat}&origin_lng=${homeObj.lng}`),
+      req(`/rides/matches?community_id=${cid}&origin=${encodeURIComponent(homeObj.short)}&origin_lat=${homeObj.lat}&origin_lng=${homeObj.lng}${state.destFilter ? `&destination=${encodeURIComponent(state.destFilter)}` : ''}`),
       req(`/events?community_id=${cid}`),
       req(`/communities/${cid}/leaderboard`),
       req(`/communities/${cid}/rewards`),
@@ -943,12 +944,21 @@ function renderCarpool() {
           <div class="micro">Personalized Matcher</div>
           <h3 style="margin:4px 0 6px;font-size:18px;letter-spacing:-0.02em">Your Best Commute Matches</h3>
           <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">Scored by hub distance (40), destination (30), departure window (20), and recurring route (10).</p>
-          <div>
-            <label class="fld">My Preferred Starting Hub</label>
-            <select onchange="setMyHub(this.value)">${hubOpts}</select>
+          <div class="grid g2" style="gap:8px">
+            <div>
+              <label class="fld">Starting Hub</label>
+              <select onchange="setMyHub(this.value)">${hubOpts}</select>
+            </div>
+            <div>
+              <label class="fld">Destination</label>
+              <select onchange="state.destFilter=this.value;refreshMatches()">
+                <option value="" ${!state.destFilter?'selected':''}>Any Destination (All Available)</option>
+                ${HUBS.map(h => `<option value="${esc(h.short)}" ${state.destFilter===h.short?'selected':''}>${esc(h.short)}</option>`).join("")}
+              </select>
+            </div>
           </div>
           <div class="grid mt" style="gap:9px;max-height:230px;overflow-y:auto">
-            ${(state.matches || []).slice(0,3).map(m => `
+            ${(state.matches || []).slice(0,8).map(m => `
               <div onclick="selectRide('${m.id}')" style="cursor:pointer;border:1px solid ${state.selectedRideId===m.id?'var(--dark)':'var(--line)'};background:${state.selectedRideId===m.id?'var(--lime-soft)':'#fbfcfa'};border-radius:14px;padding:11px">
                 <div class="row"><strong style="font-size:12.5px">${esc(m.origin.split(' ')[0])} → ${esc(m.destination.split(' ')[0])}</strong><span class="badge b-dark">${m.match_score}% Match</span></div>
                 <div style="font-size:11px;color:var(--ink-soft);margin-top:3px">${esc(m.driver_name)} · ${m.vehicle_type} · ${m.available_seats} seat(s) left</div>
@@ -1483,8 +1493,7 @@ async function setMyHub(label) {
 }
 async function refreshMatches() {
   const h = HUBS.find(x=>x.label===state.myHomeHub) || HUBS[0];
-  const destKw = state.activeComm.community_type === "COLLEGE" ? "Gachibowli" : "Hitech";
-  state.matches = await req(`/rides/matches?community_id=${state.activeComm.id}&origin=${encodeURIComponent(h.short)}&destination=${destKw}&origin_lat=${h.lat}&origin_lng=${h.lng}`);
+  state.matches = await req(`/rides/matches?community_id=${state.activeComm.id}&origin=${encodeURIComponent(h.short)}&origin_lat=${h.lat}&origin_lng=${h.lng}${state.destFilter ? `&destination=${encodeURIComponent(state.destFilter)}` : ''}`);
   render();
 }
 function selectRide(id) { state.selectedRideId = id; render(); }

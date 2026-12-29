@@ -252,25 +252,83 @@ def seed_demo_data(db: Session) -> None:
         is_recurring=True,
         status=RideStatus.OPEN,
     )
-    # Live route from Dundigal (North Hyderabad) -> Gachibowli Campus Gate
-    r_dundigal = Ride(
-        community_id=college.id,
-        driver_id=rohan.id,
-        origin="Dundigal Hub (Current Location)",
-        origin_lat=17.5546,
-        origin_lng=78.4193,
-        destination="Gachibowli Campus Gate",
-        dest_lat=17.4401,
-        dest_lng=78.3489,
-        departure_time=now + timedelta(days=1, hours=1, minutes=30),
-        available_seats=3,
-        total_seats=3,
-        vehicle_type="EV Car",
-        distance_km=20.8,
-        is_recurring=True,
-        status=RideStatus.OPEN,
-    )
-    db.add_all([r1, r2, r3, r4, r_col, r_dundigal])
+    # Live routes from Dundigal (Current Location) -> EVERY Hyderabad hub so any place shows available!
+    dundigal_routes = [
+        Ride(
+            community_id=college.id, driver_id=rohan.id,
+            origin="Dundigal Hub (Current Location)", origin_lat=17.5546, origin_lng=78.4193,
+            destination="Gachibowli Campus Gate", dest_lat=17.4401, dest_lng=78.3489,
+            departure_time=now + timedelta(days=1, hours=1, minutes=30),
+            available_seats=3, total_seats=3, vehicle_type="EV Car", distance_km=20.8,
+            is_recurring=True, status=RideStatus.OPEN,
+        ),
+        Ride(
+            community_id=college.id, driver_id=priya.id,
+            origin="Dundigal Hub (Current Location)", origin_lat=17.5546, origin_lng=78.4193,
+            destination="Hitech City Metro Hub", dest_lat=17.4435, dest_lng=78.3870,
+            departure_time=now + timedelta(days=1, hours=2),
+            available_seats=2, total_seats=3, vehicle_type="Petrol Car", distance_km=17.4,
+            is_recurring=True, status=RideStatus.OPEN,
+        ),
+        Ride(
+            community_id=college.id, driver_id=aarav.id,
+            origin="Dundigal Hub (Current Location)", origin_lat=17.5546, origin_lng=78.4193,
+            destination="KPHB Metro Hub", dest_lat=17.4933, dest_lng=78.3996,
+            departure_time=now + timedelta(hours=6),
+            available_seats=1, total_seats=1, vehicle_type="Two-Wheeler", distance_km=9.8,
+            is_recurring=True, status=RideStatus.OPEN,
+        ),
+        Ride(
+            community_id=college.id, driver_id=admin.id,
+            origin="Dundigal Hub (Current Location)", origin_lat=17.5546, origin_lng=78.4193,
+            destination="Ameerpet Metro Hub", dest_lat=17.4375, dest_lng=78.4482,
+            departure_time=now + timedelta(days=1, hours=3),
+            available_seats=3, total_seats=3, vehicle_type="EV Car", distance_km=18.6,
+            is_recurring=True, status=RideStatus.OPEN,
+        ),
+        Ride(
+            community_id=college.id, driver_id=rohan.id,
+            origin="Dundigal Hub (Current Location)", origin_lat=17.5546, origin_lng=78.4193,
+            destination="Secunderabad Jn Hub", dest_lat=17.4399, dest_lng=78.4983,
+            departure_time=now + timedelta(days=1, hours=4),
+            available_seats=3, total_seats=3, vehicle_type="Diesel Car", distance_km=16.9,
+            is_recurring=False, status=RideStatus.OPEN,
+        ),
+        Ride(
+            community_id=college.id, driver_id=priya.id,
+            origin="Dundigal Hub (Current Location)", origin_lat=17.5546, origin_lng=78.4193,
+            destination="Mehdipatnam Pillar Hub", dest_lat=17.3951, dest_lng=78.4310,
+            departure_time=now + timedelta(days=1, hours=2, minutes=45),
+            available_seats=2, total_seats=2, vehicle_type="Petrol Car", distance_km=23.2,
+            is_recurring=True, status=RideStatus.OPEN,
+        ),
+        Ride(
+            community_id=college.id, driver_id=admin.id,
+            origin="Dundigal Hub (Current Location)", origin_lat=17.5546, origin_lng=78.4193,
+            destination="Sunrise Colony Gate, Kondapur", dest_lat=17.4685, dest_lng=78.3585,
+            departure_time=now + timedelta(days=1, hours=1),
+            available_seats=2, total_seats=2, vehicle_type="EV Car", distance_km=15.6,
+            is_recurring=True, status=RideStatus.OPEN,
+        ),
+        # Also available in the Residential Colony pilot
+        Ride(
+            community_id=colony.id, driver_id=meera.id,
+            origin="Dundigal Hub (Current Location)", origin_lat=17.5546, origin_lng=78.4193,
+            destination="Sunrise Colony Gate, Kondapur", dest_lat=17.4685, dest_lng=78.3585,
+            departure_time=now + timedelta(days=1, hours=1, minutes=15),
+            available_seats=2, total_seats=2, vehicle_type="EV Car", distance_km=15.6,
+            is_recurring=True, status=RideStatus.OPEN,
+        ),
+        Ride(
+            community_id=colony.id, driver_id=admin.id,
+            origin="Dundigal Hub (Current Location)", origin_lat=17.5546, origin_lng=78.4193,
+            destination="Hitech City Metro Hub", dest_lat=17.4435, dest_lng=78.3870,
+            departure_time=now + timedelta(days=1, hours=2, minutes=30),
+            available_seats=3, total_seats=3, vehicle_type="Petrol Car", distance_km=17.4,
+            is_recurring=True, status=RideStatus.OPEN,
+        ),
+    ]
+    db.add_all([r1, r2, r3, r4, r_col, *dundigal_routes])
     db.flush()
 
     db.add_all(
