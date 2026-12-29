@@ -1,0 +1,1521 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenCircle — Personalized Community Carbon Action & Carpool Map</title>
+  <style>
+    :root {
+      --bg: #f6f7f2; --surface: #ffffff; --ink: #171717; --ink-soft: #48544d; --muted: #6c7770;
+      --dark: #032e1c; --dark-2: #083d27; --dark-3: #0f4c32;
+      --lime: #d7f4b5; --lime-hover: #c6ea9d; --lime-soft: #effae2; --emerald: #18ac76;
+      --line: #e2e7df; --forest: #032e1c; --sky: #0284c7; --sky-bg: #eef7fd; --amber: #a16207; --amber-bg: #fef9c3;
+      --violet: #6d28d9; --violet-bg: #f3efff; --rose: #be123c; --rose-bg: #fff1f2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Schibsted Grotesk","Inter","Segoe UI",system-ui,-apple-system,sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; transition: background 0.2s, color 0.2s; }
+    [data-theme="dark"] {
+      --bg: #07140e; --surface: #0d2118; --ink: #f1f6f2; --ink-soft: #b8c9bf; --muted: #8ea598;
+      --line: #1c3a2b; --lime-soft: rgba(215,244,181,0.14); --forest: #d7f4b5;
+      --sky-bg: rgba(2,132,199,0.18); --amber-bg: rgba(161,98,7,0.22); --violet-bg: rgba(109,40,217,0.22);
+    }
+    [data-theme="dark"] header { background: rgba(7,20,14,0.92); border-bottom-color: var(--line); }
+    [data-theme="dark"] .grid-bg { background-image: radial-gradient(rgba(215,244,181,0.08) 1px, transparent 1px); }
+    [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
+      background: #081811; border-color: #214433; color: #f1f6f2;
+    }
+    [data-theme="dark"] .comm-card-member, [data-theme="dark"] .story-step { background: #091a12; border-color: var(--line); }
+    [data-theme="dark"] th { color: #9ab2a4; }
+    [data-theme="dark"] td { border-bottom-color: #163024; }
+    [data-theme="dark"] .btn-outline { background: #0d2118; color: #f1f6f2; border-color: #234937; }
+    [data-theme="dark"] .bar-track { background: #143023; }
+    [data-theme="dark"] .advisory { background: #0c2220; border-color: #1b4340; }
+    .check-item {
+      display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-size: 12px; transition: 0.15s;
+    }
+    .check-item.done { background: var(--lime-soft); border-color: #18ac76; text-decoration: line-through; opacity: 0.88; }
+    .tick-box {
+      width: 18px; height: 18px; border-radius: 6px; border: 2px solid #8ea598; display: grid;
+      place-items: center; font-size: 11px; font-weight: 900; flex-shrink: 0; color: transparent;
+    }
+    .check-item.done .tick-box { background: #18ac76; border-color: #18ac76; color: #fff; }
+    .grid-bg {
+      background-image: radial-gradient(rgba(3,46,28,0.09) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .btn-arrow {
+      display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
+      background: #032e1c; color: #d7f4b5; font-size: 12px; font-weight: 900; margin-right: -4px;
+    }
+    .mini-bars { display: flex; align-items: flex-end; gap: 4px; height: 34px; margin-top: 10px; }
+    .mini-bars span { flex: 1; border-radius: 3px 3px 0 0; background: #18ac76; opacity: 0.9; }
+    .kpi-deck { position: relative; }
+    .kpi-deck::before {
+      content: ""; position: absolute; inset: 6px -4px -6px 4px; border-radius: 20px;
+      background: rgba(3,46,28,0.14); z-index: -1;
+    }
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 274px; background: var(--dark); color: #f4f6f2; padding: 20px 15px;
+      display: flex; flex-direction: column; gap: 16px; position: sticky; top: 0; height: 100vh;
+      overflow-y: auto; border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 2px 6px; }
+    .gc-mark { width: 40px; height: 40px; flex-shrink: 0; }
+    .brand-word { line-height: 1.02; }
+    .brand-word .top { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: #fff; }
+    .brand-word .sub { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lime); margin-top: 3px; }
+
+    .pilot-box { background: var(--dark-2); border: 1px solid rgba(255,255,255,0.09); border-radius: 16px; padding: 12px; }
+    .micro { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 800; color: #91a097; }
+    .pilot-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; background: rgba(0,0,0,0.3); padding: 4px; border-radius: 10px; }
+    .pilot-btn { border: 0; border-radius: 7px; padding: 6px 4px; font-size: 11px; font-weight: 700; cursor: pointer; color: #b7c2bb; background: transparent; transition: 0.15s; }
+    .pilot-btn.active { background: var(--lime); color: var(--dark); }
+    .pilot-name { font-size: 12.5px; font-weight: 700; color: #fff; margin-top: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pilot-meta { font-size: 11px; color: #96a49b; margin-top: 2px; display: flex; justify-content: space-between; align-items: center; }
+
+    .nav { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+    .nav button {
+      background: transparent; color: #cbd4ce; border: 0; text-align: left; padding: 10px 12px;
+      border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; transition: 0.15s;
+    }
+    .nav button:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .nav button.active { background: var(--lime); color: var(--dark); font-weight: 800; }
+    .nav .chip { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.1); color: #fff; }
+    .nav button.active .chip { background: var(--dark); color: var(--lime); }
+
+    .user-chip { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 999px; background: var(--lime); color: var(--dark);
+      font-weight: 900; font-size: 12px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .avatar.dark { background: var(--dark); color: var(--lime); }
+
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    header {
+      background: rgba(245,246,242,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line); padding: 16px 30px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 20;
+    }
+    header h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+    header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .content { padding: 22px 30px 44px; max-width: 1320px; width: 100%; display: flex; flex-direction: column; gap: 18px; }
+
+    .grid { display: grid; gap: 16px; }
+    .g4 { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); }
+    .g3 { grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); }
+    .g2 { grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); }
+    .g-map { display: grid; grid-template-columns: 1.45fr 0.85fr; gap: 16px; align-items: stretch; }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+    .card-dark { background: var(--dark); color: #fff; border: 1px solid #1e2d25; }
+    .card-lime { background: var(--lime); color: var(--dark); border: 1px solid #b5dc29; }
+    .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 800; color: var(--muted); }
+    .card-dark .kpi-label { color: #9db0a4; }
+    .card-lime .kpi-label { color: #2b3c0b; }
+    .kpi-val { font-size: 34px; font-weight: 800; margin: 8px 0 4px; letter-spacing: -0.04em; line-height: 1; }
+    .kpi-sub { font-size: 11.5px; color: var(--ink-soft); }
+    .card-dark .kpi-sub { color: #c7d4cc; }
+    .card-lime .kpi-sub { color: #26360a; font-weight: 700; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3.5px 9px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; border: 1px solid transparent;
+    }
+    .b-lime { background: var(--lime); color: var(--dark); }
+    .b-dark { background: var(--dark); color: var(--lime); }
+    .b-green { background: var(--lime-soft); color: #273e09; border-color: #d6ee88; }
+    .b-amber { background: var(--amber-bg); color: var(--amber); border-color: #fde047; }
+    .b-sky { background: var(--sky-bg); color: var(--sky); border-color: #bae6fd; }
+    .b-violet { background: var(--violet-bg); color: var(--violet); border-color: #ddd6fe; }
+    .b-slate { background: #eff2ec; color: #39443d; border-color: #dfe4db; }
+
+    .btn {
+      border: 0; border-radius: 999px; padding: 9px 16px; font-size: 12px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.15s; text-decoration: none;
+    }
+    .btn-lime { background: var(--lime); color: var(--dark); }
+    .btn-lime:hover { background: var(--lime-hover); }
+    .btn-dark { background: var(--dark); color: #fff; }
+    .btn-dark:hover { background: #1e2f26; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn-outline:hover { border-color: #8f9e95; }
+    .btn-sm { padding: 6px 12px; font-size: 11px; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid #d5dbd0; border-radius: 12px; font-size: 13px; background: #fbfcfa; color: var(--ink); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--dark); background: #fff; }
+    label.fld { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+
+    .bar-track { height: 10px; background: #eef1ea; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 9px; border-bottom: 1px solid var(--line); font-weight: 800; }
+    td { padding: 10px 9px; border-bottom: 1px solid #eff2eb; vertical-align: middle; }
+
+    .map-shell { background: #0c1712; border-radius: 20px; border: 1px solid #1e2f26; overflow: hidden; position: relative; }
+    .map-hud-top { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; pointer-events: none; z-index: 3; }
+    .map-hud-top > * { pointer-events: auto; }
+    .hud-pill { background: rgba(12,21,17,0.86); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(8px); color: #eef2ee; padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .map-hud-bot { position: absolute; bottom: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 10.5px; color: #b7c4bc; pointer-events: none; }
+    .route-glow { filter: drop-shadow(0 0 6px rgba(200,240,58,0.6)); }
+    .hub-btn { cursor: pointer; }
+    .pulse-ring { animation: pulse 2.2s infinite; transform-origin: center; }
+    @keyframes pulse { 0% { opacity: 0.7; r: 10; } 70% { opacity: 0; r: 22; } 100% { opacity: 0; r: 22; } }
+
+    .advisory { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--sky); border-radius: 16px; padding: 14px 18px; }
+    .toast { position: fixed; bottom: 22px; right: 22px; background: var(--dark); color: var(--lime); border: 1px solid rgba(200,240,58,0.45); padding: 12px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 99; max-width: 440px; box-shadow: 0 12px 32px rgba(14,23,19,0.28); }
+    .toast.err { background: #881337; color: #fff; border-color: #fda4af; }
+
+    /* Personal Hero Banner */
+    .personal-banner {
+      background: var(--dark); color: #fff; border-radius: 22px; padding: 22px 26px;
+      display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 20px; align-items: center;
+      border: 1px solid #1e2f26; position: relative; overflow: hidden;
+    }
+    .personal-banner::after {
+      content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px;
+      border-radius: 999px; background: radial-gradient(circle, rgba(200,240,58,0.18), transparent 70%); pointer-events: none;
+    }
+    .comm-card-member { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fbfcfa; }
+
+    /* Landing / Login */
+    .login-shell { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
+    .login-nav { display: flex; justify-content: space-between; align-items: center; padding: 18px 34px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .login-hero { max-width: 1240px; width: 100%; margin: 0 auto; padding: 36px 28px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 32px; align-items: start; }
+    .hero-title { font-size: clamp(38px, 5vw, 60px); font-weight: 800; line-height: 0.98; letter-spacing: -0.045em; margin: 16px 0; }
+    .hero-highlight { background: var(--lime); padding: 0 10px; border-radius: 10px; display: inline-block; }
+    .pathway-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+    .pathway-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; transition: 0.15s; cursor: pointer; text-align: left; }
+    .pathway-card:hover { border-color: var(--dark); transform: translateY(-2px); }
+    .pathway-card.dark { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .story-strip { max-width: 1240px; width: 100%; margin: 0 auto 36px; padding: 0 28px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .story-step { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 12px; }
+    .story-step span { font-size: 10px; font-weight: 800; color: var(--muted); display: block; letter-spacing: 0.1em; }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .mt { margin-top: 12px; }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    @media (max-width: 1000px) {
+      .g-map, .personal-banner, .login-hero { grid-template-columns: 1fr; }
+      .story-strip { grid-template-columns: repeat(2, 1fr); }
+      .app { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      header, .content { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body class="grid-bg">
+<div id="root"></div>
+<div id="toast-box"></div>
+<script>
+const API = "/api/v1";
+const CAT_COLORS = { TRANSPORT: "#032e1c", ELECTRICITY: "#18ac76", WASTE: "#6d28d9", WATER: "#0284c7" };
+
+// Hub-level privacy-safe coordinates (Hyderabad Pilot Corridors — never home addresses!)
+const HUBS = [
+  { id: "hitech", label: "Hitech City Metro Hub", short: "Hitech City", lat: 17.4435, lng: 78.3870, type: "TRANSIT", tag: "Metro Blue Line Hub" },
+  { id: "kphb", label: "KPHB Metro Hub", short: "KPHB Metro", lat: 17.4933, lng: 78.3996, type: "RESIDENTIAL", tag: "North Student Hub" },
+  { id: "mehdipatnam", label: "Mehdipatnam Pillar Hub", short: "Mehdipatnam", lat: 17.3951, lng: 78.4310, type: "RESIDENTIAL", tag: "South Pickup Hub" },
+  { id: "ameerpet", label: "Ameerpet Metro Hub", short: "Ameerpet", lat: 17.4375, lng: 78.4482, type: "TRANSIT", tag: "Metro Interchange" },
+  { id: "secunderabad", label: "Secunderabad Jn Hub", short: "Secunderabad", lat: 17.4399, lng: 78.4983, type: "TRANSIT", tag: "East Rail Hub" },
+  { id: "kondapur", label: "Sunrise Colony Gate, Kondapur", short: "Kondapur", lat: 17.4685, lng: 78.3585, type: "COLONY", tag: "Residential Pilot" },
+  { id: "campus", label: "Gachibowli Campus Gate", short: "Gachibowli", lat: 17.4401, lng: 78.3489, type: "CAMPUS", tag: "College Pilot" },
+];
+
+const state = {
+  token: localStorage.getItem("gc_token") || "",
+  user: null, communities: [], activeComm: null,
+  tab: "dashboard",
+  myHomeHub: localStorage.getItem("gc_hyd_hub") || "Hitech City Metro Hub",
+  theme: localStorage.getItem("gc_theme") || "light",
+  gmapsKey: localStorage.getItem("gc_gmaps_key") || "",
+  showGmapsConfig: false,
+  authMode: "login",
+  detectedInfo: "",
+  aiChecks: JSON.parse(localStorage.getItem("gc_ai_checks") || "{}"),
+  voiceEnabled: localStorage.getItem("gc_voice") !== "off",
+  aiReply: "",
+  showEventForm: false,
+  adminOverview: [],
+  selectedRideId: null,
+  showOfferForm: false,
+  matches: null,
+  summary: null, hotspots: null, history: null, recs: [], actions: [],
+  rides: [], events: [], leaderboard: [], rewards: [], redemptions: [], alerts: [],
+  factors: [], activities: [], members: [], impact: null, scenario: null,
+  sliders: { carpool_adoption_pct: 35, electricity_cut_pct: 15, waste_compost_pct: 50, water_cut_pct: 10 },
+};
+
+function initials(name) {
+  return (name || "GC").split(/\s+/).filter(Boolean).slice(0,2).map(s => s[0].toUpperCase()).join("");
+}
+function gcLogoSVG(dark = true) {
+  const ring = dark ? "#d7f4b5" : "#032e1c";
+  const accent = "#18ac76";
+  return `<svg class="gc-mark" viewBox="0 0 44 44" fill="none">
+    <rect width="44" height="44" rx="12" fill="${dark ? "#083d27" : "#032e1c"}"/>
+    <path d="M29 15.5A10.5 10.5 0 1 0 31.5 22H22" stroke="${ring}" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="29.5" cy="14.5" r="3.8" fill="${accent}"/>
+  </svg>`;
+}
+function toast(msg, err = false, speakText = null) {
+  const b = document.getElementById("toast-box");
+  b.innerHTML = `<div class="toast ${err ? "err" : ""}">${esc(msg)}</div>`;
+  setTimeout(() => { if (b.firstChild) b.innerHTML = ""; }, 4500);
+  if (speakText && state.voiceEnabled) voiceSpeak(speakText);
+}
+
+// Built-in browser Voice Notifications (SpeechSynthesis — 100% offline!)
+function voiceSpeak(text, force = false) {
+  try {
+    if ((!state.voiceEnabled && !force) || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/CO₂e/g, "C O 2 e"));
+    u.rate = 1.02;
+    u.pitch = 1.0;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("gc_theme", state.theme);
+  document.documentElement.setAttribute("data-theme", state.theme);
+  render();
+}
+function gmapsDirUrl(r) {
+  if (!r || !r.origin_lat || !r.dest_lat) {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((r?.origin || "Gachibowli") + " Hyderabad")}`;
+  }
+  return `https://www.google.com/maps/dir/?api=1&origin=${r.origin_lat},${r.origin_lng}&destination=${r.dest_lat},${r.dest_lng}&travelmode=driving`;
+}
+function gmapsEmbedUrl(r) {
+  if (!state.gmapsKey || !r || !r.origin_lat || !r.dest_lat) return "";
+  return `https://www.google.com/maps/embed/v1/directions?key=${encodeURIComponent(state.gmapsKey)}&origin=${r.origin_lat},${r.origin_lng}&destination=${r.dest_lat},${r.dest_lng}&mode=driving`;
+}
+function saveGmapsKey() {
+  const inp = document.getElementById("gm-key-inp");
+  state.gmapsKey = (inp?.value || "").trim();
+  localStorage.setItem("gc_gmaps_key", state.gmapsKey);
+  state.showGmapsConfig = false;
+  render();
+  toast(state.gmapsKey ? "Google Maps API key saved locally!" : "Switched to built-in Hyderabad vector map");
+}
+function haversineKm(aLat, aLng, bLat, bLng) {
+  const toR = d => d * Math.PI / 180;
+  const dLat = toR(bLat - aLat), dLng = toR(bLng - aLng);
+  const s = Math.sin(dLat/2)**2 + Math.cos(toR(aLat))*Math.cos(toR(bLat))*Math.sin(dLng/2)**2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
+function detectMyLocation() {
+  if (!("geolocation" in navigator)) {
+    toast("Geolocation not supported — click a hub pin on the map instead.", true);
+    return;
+  }
+  toast("Detecting nearest Hyderabad commute hub...");
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude, longitude } = pos.coords;
+      let best = HUBS[0], bestD = Infinity;
+      for (const h of HUBS) {
+        const d = haversineKm(latitude, longitude, h.lat, h.lng);
+        if (d < bestD) { bestD = d; best = h; }
+      }
+      state.myHomeHub = best.label;
+      localStorage.setItem("gc_hyd_hub", best.label);
+      state.detectedInfo = bestD <= 40
+        ? `Nearest hub detected: ${best.short} (~${bestD.toFixed(1)} km away · GPS kept private)`
+        : `Location outside Hyderabad pilot (~${bestD.toFixed(0)} km) — snapped to ${best.short}`;
+      await refreshMatches();
+      toast(state.detectedInfo, false, `Nearest hub detected: ${best.short}. Compatible carpools updated.`);
+    },
+    () => {
+      state.detectedInfo = "Location permission declined — click any Hyderabad hub pin on the map.";
+      toast("Location permission denied — pick a hub manually.", true);
+      render();
+    },
+    { timeout: 8000 }
+  );
+}
+function getChecklist(rec) {
+  if (rec.category === "TRANSPORT") return [
+    "Identify overlapping commute hubs",
+    "Share ride offer on Carpool & Map",
+    "Complete two-way ride confirmation",
+    "Verify trip CO₂e drop in Impact",
+  ];
+  if (rec.category === "ELECTRICITY") return [
+    "Audit idle AC & lab lighting loads",
+    "Raise AC setpoint by +2°C",
+    "Log updated kWh reading in Carbon Log",
+    "Submit checklist for admin verify",
+  ];
+  if (rec.category === "WASTE") return [
+    "Label wet vs dry waste bins",
+    "Divert organic waste to compost",
+    "Log weekly kg diverted",
+    "Confirm reduction vs landfill baseline",
+  ];
+  return [
+    "Inspect shared taps/pipes for leaks",
+    "Install low-flow aerators where needed",
+    "Log updated monthly litres",
+    "Verify saving on Impact Analytics",
+  ];
+}
+function toggleCheck(recId, idx, total) {
+  const cur = Array.isArray(state.aiChecks[recId]) ? [...state.aiChecks[recId]] : Array(total).fill(false);
+  cur[idx] = !cur[idx];
+  state.aiChecks[recId] = cur;
+  localStorage.setItem("gc_ai_checks", JSON.stringify(state.aiChecks));
+  const doneCount = cur.filter(Boolean).length;
+  render();
+  if (doneCount === total) {
+    toast("All checklist steps ticked! Ready for verification", false, "All steps completed! Ready to mark complete and verify.");
+  }
+}
+function renderCarbonMeterSVG(myKg, communityTotal, memberCount) {
+  const avg = Math.max(25, (communityTotal || 300) / Math.max(1, memberCount || 4));
+  const maxScale = Math.max(avg * 2, (myKg || 0) * 1.15, 100);
+  const pct = Math.max(0.03, Math.min(0.98, (myKg || 0) / maxScale));
+  const angleDeg = -180 + pct * 180; // -180 (left) to 0 (right)
+  const rad = angleDeg * Math.PI / 180;
+  const cx = 120, cy = 112, r = 74;
+  const nx = (cx + Math.cos(rad) * r).toFixed(1);
+  const ny = (cy + Math.sin(rad) * r).toFixed(1);
+  const zone = pct < 0.35 ? ["LOW", "#18ac76"] : pct < 0.68 ? ["MODERATE", "#eab308"] : ["HIGH", "#ef4444"];
+  return `
+    <div style="text-align:center">
+      <svg viewBox="0 0 240 132" style="width:100%;max-width:255px;height:auto;display:block;margin:0 auto">
+        <path d="M 32 112 A 88 88 0 0 1 92 28" fill="none" stroke="#18ac76" stroke-width="18" stroke-linecap="round"/>
+        <path d="M 96 27 A 88 88 0 0 1 148 28" fill="none" stroke="#eab308" stroke-width="18"/>
+        <path d="M 152 30 A 88 88 0 0 1 208 112" fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="round"/>
+        <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="${cx}" cy="${cy}" r="8" fill="var(--dark)" stroke="#d7f4b5" stroke-width="2.5"/>
+        <text x="32" y="128" font-size="9" font-weight="700" fill="var(--muted)">0</text>
+        <text x="120" y="128" text-anchor="middle" font-size="9.5" font-weight="800" fill="${zone[1]}">${zone[0]} ZONE</text>
+        <text x="208" y="128" text-anchor="end" font-size="9" font-weight="700" fill="var(--muted)">${Math.round(maxScale)}kg</text>
+      </svg>
+      <div style="font-size:20px;font-weight:800;letter-spacing:-0.03em;margin-top:2px">${fmtKg(myKg)} <span style="font-size:11.5px;color:var(--muted);font-weight:600">personal CO₂e</span></div>
+      <div style="font-size:11px;color:var(--muted)">Community avg: <strong>${fmtKg(avg)}</strong> / member</div>
+    </div>`;
+}
+function toggleVoice() {
+  state.voiceEnabled = !state.voiceEnabled;
+  localStorage.setItem("gc_voice", state.voiceEnabled ? "on" : "off");
+  if (state.voiceEnabled) voiceSpeak("Voice notifications enabled for GreenCircle.", true);
+  render();
+  toast(state.voiceEnabled ? "Voice notifications ON" : "Voice notifications muted");
+}
+function speakDailyBriefing() {
+  const s = state.summary;
+  const top = state.recs[0];
+  const activeAlert = (state.alerts || []).find(a => a.is_active);
+  let msg = `GreenCircle briefing for ${state.activeComm?.name}. `;
+  if (s?.top_hotspot) msg += `Largest emission hotspot is ${s.top_hotspot.category} at ${s.top_hotspot.share_percent} percent. `;
+  msg += `Verified avoided emissions are ${Math.round(s?.avoided_emissions_kg || 0)} kilograms C O 2 e. `;
+  if (top) msg += `Top AI recommendation: ${top.title}, priority score ${top.priority_score}. `;
+  if (activeAlert) msg += `Weather alert: ${activeAlert.title}. ${activeAlert.travel_advice}`;
+  voiceSpeak(msg, true);
+  toast("Speaking live GreenCircle briefing...");
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+const SVG_ICONS = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  mute: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
+  play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+};
+function ic(name, sz = 14) {
+  const path = SVG_ICONS[name] || "";
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0">${path}</svg>`;
+}
+function fmtKg(n) { const v = Number(n || 0); return v >= 1000 ? (v/1000).toFixed(2) + " t" : v.toFixed(1) + " kg"; }
+
+async function req(path, opts = {}) {
+  const headers = { "Content-Type": "application/json", ...(state.token ? { Authorization: "Bearer " + state.token } : {}) };
+  const r = await fetch(API + path, { ...opts, headers });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || "Request failed (" + r.status + ")");
+  return data;
+}
+
+async function login(email, password, preferType = null) {
+  try {
+    const res = await req("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+    state.token = res.access_token; localStorage.setItem("gc_token", res.access_token);
+    state.user = res.user;
+    if (email.startsWith("aarav")) state.myHomeHub = "Hitech City Metro Hub";
+    if (email.startsWith("priya")) state.myHomeHub = "KPHB Metro Hub";
+    if (email.startsWith("meera")) state.myHomeHub = "Sunrise Colony Gate, Kondapur";
+    if (email.startsWith("admin")) state.myHomeHub = "Mehdipatnam Pillar Hub";
+    localStorage.setItem("gc_hyd_hub", state.myHomeHub);
+    await loadCommunities(preferType);
+    await loadAll();
+    render();
+    toast("Welcome back, " + state.user.name + "!");
+  } catch (e) { toast(e.message, true); }
+}
+
+function logout() {
+  state.token = ""; state.user = null; state.communities = []; state.activeComm = null; state.matches = null;
+  localStorage.removeItem("gc_token"); render();
+}
+
+async function loadCommunities(preferType = null) {
+  state.communities = await req("/communities");
+  if (preferType) {
+    state.activeComm = state.communities.find(c => c.community_type === preferType) || state.communities[0] || null;
+  } else {
+    const prev = state.activeComm?.id;
+    state.activeComm = state.communities.find(c => c.id === prev) || state.communities[0] || null;
+  }
+}
+
+async function switchPilot(commId) {
+  const found = state.communities.find(c => c.id === commId);
+  if (!found) return;
+  state.activeComm = found; state.matches = null; state.selectedRideId = null;
+  await loadAll(); render();
+  toast("Switched to " + found.name);
+}
+
+async function loadAll() {
+  if (!state.activeComm) return;
+  const cid = state.activeComm.id;
+  const homeObj = HUBS.find(h => h.label === state.myHomeHub) || HUBS[0];
+  const destKw = state.activeComm.community_type === "COLLEGE" ? "Gachibowli" : "Hitech";
+  const [summary, hotspots, history, recs, actions, rides, matches, events, lb, rewards, redemptions, alerts, factors, activities, impact, members, scenario] =
+    await Promise.all([
+      req(`/communities/${cid}/carbon-summary`),
+      req(`/communities/${cid}/emission-hotspots`),
+      req(`/communities/${cid}/carbon-history`),
+      req(`/communities/${cid}/recommendations`),
+      req(`/communities/${cid}/actions`),
+      req(`/rides?community_id=${cid}`),
+      req(`/rides/matches?community_id=${cid}&origin=${encodeURIComponent(homeObj.short)}&destination=${destKw}&origin_lat=${homeObj.lat}&origin_lng=${homeObj.lng}`),
+      req(`/events?community_id=${cid}`),
+      req(`/communities/${cid}/leaderboard`),
+      req(`/communities/${cid}/rewards`),
+      req(`/communities/${cid}/redemptions`),
+      req(`/communities/${cid}/weather-alerts`),
+      req(`/carbon-factors`),
+      req(`/communities/${cid}/activities`),
+      req(`/communities/${cid}/impact`),
+      req(`/communities/${cid}/members`),
+      req(`/communities/${cid}/impact/scenario?carpool_adoption_pct=${state.sliders.carpool_adoption_pct}&electricity_cut_pct=${state.sliders.electricity_cut_pct}&waste_compost_pct=${state.sliders.waste_compost_pct}&water_cut_pct=${state.sliders.water_cut_pct}`),
+    ]);
+  Object.assign(state, { summary, hotspots, history, recs, actions, rides, matches, events, leaderboard: lb.members || [], rewards, redemptions, alerts, factors, activities, impact, members, scenario });
+
+  // Load cross-community Overall Admin Overview across ALL communities user belongs to
+  try {
+    state.adminOverview = await Promise.all(
+      state.communities.map(async (c) => {
+        const [cs, cm, ce, cr, ca] = await Promise.all([
+          req(`/communities/${c.id}/carbon-summary`),
+          req(`/communities/${c.id}/members`),
+          req(`/events?community_id=${c.id}`),
+          req(`/rides?community_id=${c.id}`),
+          req(`/communities/${c.id}/actions`),
+        ]);
+        return {
+          comm: c,
+          summary: cs,
+          members: cm,
+          events: ce,
+          rides: cr,
+          actions: ca,
+          pendingMembers: cm.filter(x => x.status === "PENDING").length,
+          pendingActions: ca.filter(x => x.action_status === "COMPLETED").length,
+          totalReg: ce.reduce((acc, e) => acc + (e.registered_count || 0), 0),
+          totalAtt: ce.reduce((acc, e) => acc + (e.attended_count || 0), 0),
+        };
+      })
+    );
+  } catch { state.adminOverview = []; }
+}
+
+/* ---- Interactive Hyderabad Carpool & Community Hub Map (100% Offline Animated SVG!) ---- */
+function projectCoord(lat, lng) {
+  const minLat = 17.376, maxLat = 17.515;
+  const minLng = 78.328, maxLng = 78.522;
+  const W = 760, H = 400;
+  const x = ((lng - minLng) / (maxLng - minLng)) * (W - 96) + 48;
+  const y = H - (((lat - minLat) / (maxLat - minLat)) * (H - 80) + 40);
+  return { x: Math.round(x), y: Math.round(y) };
+}
+
+function renderLiveMap(ridesToShow = [], compact = false) {
+  const W = 760, H = 400;
+  const allRides = ridesToShow.filter(r => r.origin_lat && r.dest_lat);
+  const myHubObj = HUBS.find(h => h.label === state.myHomeHub) || HUBS[0];
+  const gachi = projectCoord(17.4401, 78.3489);
+  const kondapur = projectCoord(17.4685, 78.3585);
+  const hitech = projectCoord(17.4435, 78.3870);
+  const ameerpet = projectCoord(17.4375, 78.4482);
+  const sec = projectCoord(17.4399, 78.4983);
+  const kphb = projectCoord(17.4933, 78.3996);
+  const lake = projectCoord(17.4239, 78.4738);
+
+  // Subtle city grid + Hyderabad landmarks (Hussain Sagar Lake, Metro Blue/Red lines, ORR arc)
+  let roads = `
+    <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+      ${[80,160,240,320,400,480,560,640].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`).join("")}
+      ${[60,120,180,240,300,360].map(y => `<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`).join("")}
+    </g>
+    <!-- Iconic Hussain Sagar Lake silhouette -->
+    <path d="M ${lake.x - 24} ${lake.y - 18} Q ${lake.x + 8} ${lake.y - 30} ${lake.x + 28} ${lake.y - 6} Q ${lake.x + 32} ${lake.y + 18} ${lake.x + 4} ${lake.y + 24} Q ${lake.x - 26} ${lake.y + 18} ${lake.x - 24} ${lake.y - 18} Z"
+      fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.4)" stroke-width="1.5"/>
+    <text x="${lake.x + 2}" y="${lake.y + 4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="rgba(186,230,253,0.8)">Hussain Sagar</text>
+    <g fill="none" stroke-linecap="round">
+      <!-- Outer Ring Road (West Arc) -->
+      <path d="M 105 28 Q 38 190 120 372" stroke="rgba(215,244,181,0.18)" stroke-width="5" stroke-dasharray="6 6"/>
+      <!-- Hyderabad Metro Blue Line (Hitech City -> Ameerpet -> Secunderabad) -->
+      <path d="M ${hitech.x} ${hitech.y} Q ${(hitech.x+ameerpet.x)/2} ${ameerpet.y+12} ${ameerpet.x} ${ameerpet.y} L ${sec.x} ${sec.y}" stroke="rgba(56,189,248,0.3)" stroke-width="4.5"/>
+      <!-- Hyderabad Metro Red Line (KPHB -> Ameerpet) -->
+      <path d="M ${kphb.x} ${kphb.y} Q ${kphb.x+20} ${ameerpet.y-30} ${ameerpet.x} ${ameerpet.y}" stroke="rgba(248,113,113,0.22)" stroke-width="3.5"/>
+    </g>
+    <!-- Community Coverage Zones -->
+    <circle cx="${gachi.x}" cy="${gachi.y}" r="54" fill="rgba(215,244,181,0.07)" stroke="rgba(215,244,181,0.3)" stroke-dasharray="5 5"/>
+    <circle cx="${kondapur.x}" cy="${kondapur.y}" r="42" fill="rgba(56,189,248,0.07)" stroke="rgba(56,189,248,0.3)" stroke-dasharray="5 5"/>
+  `;
+
+  // Animated Routes + Moving Car Icons!
+  let routesSVG = allRides.map((r, idx) => {
+    const a = projectCoord(r.origin_lat, r.origin_lng);
+    const b = projectCoord(r.dest_lat, r.dest_lng);
+    const cx = (a.x + b.x) / 2;
+    const cy = Math.min(a.y, b.y) - (26 + (idx % 3) * 14);
+    const dPath = `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`;
+    const isSel = state.selectedRideId === r.id;
+    const isDone = r.points_awarded || r.status === "COMPLETED";
+    const strokeCol = isDone ? "#38bdf8" : (isSel ? "#d7f4b5" : "#18ac76");
+    const dur = (5.5 + (idx % 4) * 1.4).toFixed(1) + "s";
+    const carFill = isDone ? "#38bdf8" : "#d7f4b5";
+    const pathId = `route-${idx}`;
+
+    return `
+      <g class="hub-btn" onclick="selectRide('${r.id}')">
+        <path id="${pathId}" d="${dPath}" fill="none" stroke="${strokeCol}"
+          stroke-width="${isSel ? 5 : 3}" stroke-opacity="${isSel ? 1 : 0.78}"
+          class="${isSel ? 'route-glow' : ''}" />
+        <!-- Animated Car Token traveling along the route -->
+        <g>
+          <animateMotion dur="${dur}" repeatCount="indefinite" rotate="auto">
+            <mpath href="#${pathId}"/>
+          </animateMotion>
+          <rect x="-11" y="-6.5" width="22" height="13" rx="4" fill="${carFill}" stroke="#0c1511" stroke-width="1.5"/>
+          <rect x="-5" y="-4" width="9" height="8" rx="1.8" fill="#0c1511" opacity="0.72"/>
+          <circle cx="9.5" cy="-3.5" r="1.4" fill="#fff"/>
+          <circle cx="9.5" cy="3.5" r="1.4" fill="#fff"/>
+        </g>
+      </g>`;
+  }).join("");
+
+  // Hub & Community Pins
+  let pinsSVG = HUBS.map(h => {
+    const p = projectCoord(h.lat, h.lng);
+    const isCampus = h.type === "CAMPUS";
+    const isColony = h.type === "COLONY";
+    const isMine = h.label === state.myHomeHub;
+    const pinColor = isCampus ? "#c8f03a" : isColony ? "#38bdf8" : "#ffffff";
+    const labelY = p.y > 260 ? p.y + 22 : p.y - 16;
+
+    return `
+      <g class="hub-btn" onclick="setMyHub('${h.label}')">
+        ${isCampus || isMine ? `<circle cx="${p.x}" cy="${p.y}" r="12" fill="none" stroke="${isMine ? '#c8f03a' : pinColor}" stroke-width="2" class="pulse-ring"/>` : ""}
+        <circle cx="${p.x}" cy="${p.y}" r="${isCampus || isColony ? 10 : 6.5}" fill="${pinColor}" stroke="#0c1511" stroke-width="2.5"/>
+        ${isMine ? `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#0c1511"/>` : ""}
+        <rect x="${p.x - 46}" y="${labelY - 11}" width="92" height="17" rx="6" fill="rgba(12,21,17,0.88)" stroke="${isMine ? '#c8f03a' : 'rgba(255,255,255,0.16)'}" stroke-width="1"/>
+        <text x="${p.x}" y="${labelY + 1}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${isMine ? '#c8f03a' : '#f1f5f9'}">${h.short}${isMine ? ' (My Hub)' : ''}</text>
+      </g>`;
+  }).join("");
+
+  const openCars = allRides.filter(r => r.status === "OPEN").length;
+  const doneCars = allRides.filter(r => r.points_awarded).length;
+
+  return `
+  <div class="map-shell" style="${compact ? 'height:310px' : 'min-height:400px'}">
+    <div class="map-hud-top">
+      <div class="pill-row">
+        <span class="hud-pill"><span style="color:var(--lime)">●</span> ${openCars} Active Carpools</span>
+        <span class="hud-pill"><span style="color:#38bdf8">●</span> ${doneCars} Verified Trips</span>
+        <span class="hud-pill">${ic('star', 12)} My Hub: <span style="color:var(--lime)">${esc(myHubObj.short)}</span></span>
+      </div>
+      <span class="hud-pill" style="font-size:10px;color:#a7b6ad">Click any hub pin to personalize matches</span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;display:block;min-height:${compact ? '310px' : '400px'}">
+      <defs>
+        <radialGradient id="mapGlow" cx="45%" cy="45%" r="65%">
+          <stop offset="0%" stop-color="#172d23"/>
+          <stop offset="100%" stop-color="#09120e"/>
+        </radialGradient>
+      </defs>
+      <rect width="${W}" height="${H}" fill="url(#mapGlow)"/>
+      ${roads}
+      ${routesSVG}
+      ${pinsSVG}
+    </svg>
+    <div class="map-hud-bot">
+      <span>Privacy-safe Hyderabad Hub Map (Hussain Sagar · Metro Blue/Red · ORR) · Zero home addresses exposed</span>
+      <span><span style="color:var(--lime)">▬</span> Live Route & Car · <span style="color:#38bdf8">▬</span> Two-Way Verified</span>
+    </div>
+  </div>`;
+}
+
+async function registerNewPerson(name, email, password, inviteCode, hubLabel) {
+  try {
+    const res = await req("/auth/register", { method: "POST", body: JSON.stringify({ name, email, password }) });
+    state.token = res.access_token; localStorage.setItem("gc_token", res.access_token);
+    state.user = res.user;
+    state.myHomeHub = hubLabel || "Hitech City Metro Hub";
+    localStorage.setItem("gc_hyd_hub", state.myHomeHub);
+    const joined = await req("/communities/join", { method: "POST", body: JSON.stringify({ invite_code: inviteCode, consent_ride_sharing: true }) });
+    await loadCommunities();
+    state.activeComm = state.communities.find(c => c.id === joined.id) || joined;
+    await loadAll();
+    state.tab = "dashboard";
+    render();
+    toast(`Welcome to GreenCircle, ${name}! Joined ${joined.name}.`, false, `Welcome ${name}! You joined ${joined.name}. Your starting hub is ${hubLabel.split(' ')[0]}.`);
+  } catch (e) { toast(e.message, true); }
+}
+
+function renderDonutSVG(categories) {
+  const list = (categories || []).filter(c => c.current_kg > 0);
+  if (!list.length) return `<div style="text-align:center;color:var(--muted);font-size:12px;padding:24px">No data yet</div>`;
+  const total = list.reduce((a,c) => a + c.current_kg, 0);
+  let offset = 0;
+  const r = 56, circ = 2 * Math.PI * r;
+  const slices = list.map(c => {
+    const frac = c.current_kg / total;
+    const len = frac * circ;
+    const seg = `<circle cx="72" cy="72" r="${r}" fill="none" stroke="${CAT_COLORS[c.category]||'#032e1c'}" stroke-width="20" stroke-dasharray="${len.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 72 72)"/>`;
+    offset += len;
+    return seg;
+  }).join("");
+  return `<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+    <svg viewBox="0 0 144 144" style="width:136px;height:136px;flex-shrink:0">
+      ${slices}
+      <text x="72" y="68" text-anchor="middle" font-size="10" font-weight="700" fill="var(--muted)">TOTAL</text>
+      <text x="72" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${fmtKg(total)}</text>
+    </svg>
+    <div style="flex:1;min-width:150px;display:grid;gap:8px">
+      ${list.map(c => `<div class="row" style="font-size:12px"><span style="display:inline-flex;align-items:center;gap:7px"><span style="width:10px;height:10px;border-radius:3px;background:${CAT_COLORS[c.category]||'#032e1c'}"></span><strong>${c.category}</strong></span><span><strong>${c.share_percent}%</strong> · ${fmtKg(c.current_kg)}</span></div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function renderLogin() {
+  const isReg = state.authMode === "register";
+  return `
+  <div class="login-shell">
+    <nav class="login-nav">
+      <div class="brand" style="padding:0">${gcLogoSVG(false)}
+        <div class="brand-word"><div class="top" style="color:var(--ink)">GreenCircle</div><div class="sub" style="color:var(--forest)">Carbon Action OS · Hyderabad</div></div>
+      </div>
+      <div class="pill-row">
+        <button class="btn btn-outline btn-sm" onclick="toggleTheme()">${state.theme==='dark'? ic('sun',13)+' Light' : ic('moon',13)+' Dark'}</button>
+        <a href="/docs" target="_blank" class="btn btn-outline btn-sm">API Docs ↗</a>
+        <button class="btn btn-lime btn-sm" onclick="login('admin@greencircle.edu','GreenCircle123!','COLLEGE')">Launch Pilot <span class="btn-arrow">→</span></button>
+      </div>
+    </nav>
+    <section class="login-hero">
+      <div>
+        <span class="badge b-dark">● Hyderabad Pilot · Personalized Carpool Map</span>
+        <h1 class="hero-title">Carbon action<br/>built to <span class="hero-highlight">verify</span><br/>the drop.</h1>
+        <p style="font-size:15.5px;color:var(--ink-soft);line-height:1.6;max-width:560px;margin:0">
+          Measure emissions, identify hotspots, get personalized carpool matches on a live Hyderabad hub map, verify trips two-way, and track avoided CO₂e transparently.
+        </p>
+        <div class="pathway-grid">
+          <button class="pathway-card dark" onclick="login('aarav@greencircle.edu','GreenCircle123!','COLLEGE')">
+            <div class="row"><span class="badge b-lime">Primary Pilot</span><span style="font-size:18px;color:var(--lime)">↗</span></div>
+            <div style="font-size:18px;font-weight:800;margin-top:12px">College Campus</div>
+            <div style="font-size:12px;color:#b2c0b7;margin-top:4px">Greenfield Institute · Gachibowli · Transport 57.3% hotspot</div>
+          </button>
+          <button class="pathway-card" onclick="login('meera@greencircle.edu','GreenCircle123!','RESIDENTIAL')">
+            <div class="row"><span class="badge b-slate">Secondary Pilot</span><span style="font-size:18px">↗</span></div>
+            <div style="font-size:18px;font-weight:800;margin-top:12px">Residential Colony</div>
+            <div style="font-size:12px;color:var(--ink-soft);margin-top:4px">Sunrise Residency · Kondapur · Electricity 88.8% hotspot</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:26px;border-radius:24px">
+        <div class="pilot-toggle" style="margin:0 0 16px;background:var(--bg);border:1px solid var(--line)">
+          <button type="button" class="pilot-btn ${!isReg?'active':''}" style="${!isReg?'background:var(--dark);color:var(--lime)':'color:var(--ink-soft)'}" onclick="state.authMode='login';render()">Sign In</button>
+          <button type="button" class="pilot-btn ${isReg?'active':''}" style="${isReg?'background:var(--dark);color:var(--lime)':'color:var(--ink-soft)'}" onclick="state.authMode='register';render()">+ New Person</button>
+        </div>
+
+        ${isReg ? `
+          <div class="row"><span class="micro">Create Account</span><span class="badge b-lime">Join Pilot</span></div>
+          <h2 style="margin:6px 0 4px;font-size:21px;letter-spacing:-0.03em">Join GreenCircle Hyderabad</h2>
+          <p style="margin:0 0 14px;font-size:12px;color:var(--muted)">Register as a new student or resident & get a personalized dashboard instantly.</p>
+          <form id="register-form" class="grid" style="gap:10px">
+            <div><label class="fld">Full Name</label><input id="rg-name" placeholder="e.g., Sai Kiran Reddy" required minlength="2" /></div>
+            <div><label class="fld">Email</label><input id="rg-email" type="email" placeholder="sai@example.com" required /></div>
+            <div><label class="fld">Password</label><input id="rg-pass" type="password" placeholder="Min 6 characters" required minlength="6" /></div>
+            <div class="grid g2" style="gap:8px">
+              <div><label class="fld">Community</label><select id="rg-comm"><option value="GIT-CAMPUS">College (GIT-CAMPUS)</option><option value="SUNRISE-RES">Colony (SUNRISE-RES)</option></select></div>
+              <div><label class="fld">My Hyderabad Hub</label><select id="rg-hub">${HUBS.map(h=>`<option value="${esc(h.label)}">${esc(h.short)}</option>`).join("")}</select></div>
+            </div>
+            <button class="btn btn-lime" style="padding:12px;margin-top:4px">Create Account & Enter <span class="btn-arrow">→</span></button>
+          </form>
+        ` : `
+          <div class="row"><span class="micro">Workspace Sign In</span><span class="badge b-green">Live DB</span></div>
+          <h2 style="margin:6px 0 4px;font-size:21px;letter-spacing:-0.03em">Open Personalized Console</h2>
+          <p style="margin:0 0 14px;font-size:12px;color:var(--muted)">Demo password: <code>GreenCircle123!</code></p>
+          <form id="login-form" class="grid" style="gap:10px">
+            <div><label class="fld">Email</label><input id="lg-email" type="email" value="aarav@greencircle.edu" required /></div>
+            <div><label class="fld">Password</label><input id="lg-pass" type="password" value="GreenCircle123!" required /></div>
+            <button class="btn btn-dark" style="padding:11px">Sign In →</button>
+          </form>
+          <div class="mt" style="border-top:1px solid var(--line);padding-top:12px">
+            <div class="micro" style="margin-bottom:8px">One-Click Roles</div>
+            <div class="pill-row">
+              <button class="btn btn-outline btn-sm" onclick="login('admin@greencircle.edu','GreenCircle123!','COLLEGE')">Admin (Dr. Ananya)</button>
+              <button class="btn btn-outline btn-sm" onclick="login('aarav@greencircle.edu','GreenCircle123!','COLLEGE')">Student (Aarav)</button>
+              <button class="btn btn-outline btn-sm" onclick="login('priya@greencircle.edu','GreenCircle123!','COLLEGE')">Student (Priya)</button>
+              <button class="btn btn-outline btn-sm" onclick="login('meera@greencircle.edu','GreenCircle123!','RESIDENTIAL')">Resident (Meera)</button>
+            </div>
+          </div>
+        `}
+      </div>
+    </section>
+    <section class="story-strip">
+      ${[["01","Measure"],["02","Identify"],["03","Recommend"],["04","Act"],["05","Verify"],["06","Reduce"]].map(([n,t])=>`<div class="story-step"><span>${n}</span><strong>${t}</strong></div>`).join("")}
+    </section>
+  </div>`;
+}
+
+function renderDashboard() {
+  const s = state.summary, h = state.hotspots, alerts = (state.alerts || []).filter(a => a.is_active);
+  const myRank = state.leaderboard.find(x => x.user_id === state.user?.id);
+  const myPendingConfirm = state.rides.filter(r => !r.points_awarded && ((r.driver_id===state.user?.id && !r.driver_confirmed) || (r.requests||[]).some(q => q.passenger_id===state.user?.id && q.status==="ACCEPTED" && !q.passenger_confirmed)));
+  const topMatch = (state.matches || [])[0];
+  const firstName = (state.user?.name || "Member").split(" ")[0];
+
+  return `
+    <!-- Personalized Welcome Hero -->
+    <div class="personal-banner">
+      <div style="position:relative;z-index:2">
+        <div class="pill-row">
+          <span class="badge b-lime">${ic('star', 11)} Personalized for ${esc(firstName)}</span>
+          <span class="badge" style="background:rgba(255,255,255,0.12);color:#fff">${esc(state.activeComm?.community_type)} · ${esc(state.activeComm?.member_role)}</span>
+        </div>
+        <h3 style="font-size:26px;font-weight:800;margin:10px 0 6px;letter-spacing:-0.03em">
+          Good day, ${esc(firstName)} — your commute hub is <span style="color:var(--lime)">${esc(state.myHomeHub.split(' ')[0])}</span>.
+        </h3>
+        <p style="margin:0;font-size:13px;color:#c2d0c7;max-width:600px">
+          ${myPendingConfirm.length
+            ? `You have <strong style="color:var(--lime)">${myPendingConfirm.length} carpool trip(s) waiting for your two-way confirmation</strong> — confirm now to unlock verified eco points & avoided CO₂e!`
+            : topMatch
+            ? `Best carpool match right now: <strong>${esc(topMatch.origin)} → ${esc(topMatch.destination)}</strong> (${topMatch.match_score}% match with ${esc(topMatch.driver_name)}).`
+            : `Track your footprint, pick a hub on the map, or join a community campaign today.`}
+        </p>
+        <div class="pill-row mt">
+          <button class="btn btn-lime btn-sm" onclick="state.tab='carpool';render()">Open Live Carpool Map →</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.14);color:#d7f4b5" onclick="detectMyLocation()">${ic('pin', 13)} Detect My Location</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.1);color:#fff" onclick="state.tab='community';render()">View Community (${state.members.length})</button>
+        </div>
+        ${state.detectedInfo ? `<div style="margin-top:8px;font-size:11.5px;color:var(--lime);font-weight:700">${ic('check', 13)} ${esc(state.detectedInfo)}</div>` : ''}
+      </div>
+      <div style="position:relative;z-index:2;background:rgba(255,255,255,0.96);color:#171717;border-radius:18px;padding:12px 14px">
+        <div class="row" style="margin-bottom:2px"><span class="micro" style="color:#032e1c">● Personal Carbon Meter</span><span class="badge b-green">${myRank ? '#'+myRank.rank+' Rank' : 'Member'}</span></div>
+        ${renderCarbonMeterSVG(s?.my_emissions_kg, s?.total_emissions_kg, state.members.length)}
+      </div>
+    </div>
+
+    <div class="grid g4">
+      <div class="card"><div class="kpi-label">Community Footprint</div><div class="kpi-val">${fmtKg(s?.total_emissions_kg)}</div><div class="kpi-sub">Baseline: <strong>${fmtKg(s?.baseline_emissions_kg)}</strong></div></div>
+      <div class="card card-lime"><div class="kpi-label">Verified Avoided CO₂e</div><div class="kpi-val">${fmtKg(s?.avoided_emissions_kg)}</div><div class="kpi-sub">Actions · Two-Way Rides · Events</div></div>
+      <div class="card card-dark kpi-deck">
+        <div class="kpi-label" style="color:var(--lime)">#1 Emission Hotspot</div>
+        <div class="kpi-val" style="color:#fff;font-size:26px">${esc(s?.top_hotspot?.category || "—")}</div>
+        <div class="kpi-sub">${s?.top_hotspot ? s.top_hotspot.share_percent + "% share · " + fmtKg(s.top_hotspot.current_kg) : ""}</div>
+        <div class="mini-bars">
+          <span style="height:28%"></span><span style="height:44%"></span><span style="height:38%"></span><span style="height:64%"></span><span style="height:56%"></span><span style="height:82%"></span><span style="height:100%;background:#d7f4b5"></span>
+        </div>
+      </div>
+      <div class="card"><div class="kpi-label">Live Carpool Routes</div><div class="kpi-val">${state.rides.filter(r=>r.status==='OPEN').length}</div><div class="kpi-sub">${state.rides.filter(r=>r.points_awarded).length} two-way verified trips</div></div>
+    </div>
+
+    <!-- Live Map Preview + Community Snapshot -->
+    <div class="g-map">
+      ${renderLiveMap(state.rides, true)}
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+        <div>
+          <div class="row"><div><div class="micro">Your Community</div><strong style="font-size:16px">${esc(state.activeComm?.name)}</strong></div><span class="badge b-green">${state.members.length} members</span></div>
+          <div class="grid mt" style="gap:8px">
+            ${state.leaderboard.slice(0,4).map(m => `
+              <div class="comm-card-member">
+                <div class="user-chip"><div class="avatar dark">${initials(m.name)}</div><div><div style="font-size:12.5px;font-weight:800">${esc(m.name)} ${m.user_id===state.user?.id?'<span class="badge b-lime" style="font-size:9px">YOU</span>':''}</div><div style="font-size:11px;color:var(--muted)">#${m.rank} · ${m.verified_actions} actions · ${m.events_attended} events</div></div></div>
+                <strong style="font-size:13px">${m.verified_points} pts</strong>
+              </div>`).join("")}
+          </div>
+        </div>
+        <div class="row">
+          <span style="font-size:11px;color:var(--muted)">Invite Code: <code><strong>${esc(state.activeComm?.invite_code)}</strong></code></span>
+          <button class="btn btn-dark btn-sm" onclick="state.tab='community';render()">Community Hub →</button>
+        </div>
+      </div>
+    </div>
+
+    ${alerts.length ? `<div class="advisory">
+      <div class="row"><strong style="font-size:12.5px">Heat & Heavy-Rain Travel Advisories</strong><span class="badge b-sky">Supporting · Simulated Feed</span></div>
+      <div class="grid g2 mt">${alerts.map(a => `<div style="background:#f6f9fb;border:1px solid #dfebf3;border-radius:12px;padding:10px;font-size:12px"><strong>${esc(a.title)}</strong>${a.temperature_c!=null ? ` · ${a.temperature_c}°C` : ""}${a.rainfall_mm ? ` · ${a.rainfall_mm} mm` : ""}<div style="color:var(--ink-soft);margin-top:3px">${esc(a.travel_advice)}</div></div>`).join("")}</div>
+    </div>` : ""}
+
+    <div class="grid g2">
+      <div class="card">
+        <div class="row"><strong>Emission Hotspots</strong><span class="badge b-slate">${esc(s?.data_quality?.factor_version)}</span></div>
+        <div class="mt">${(h?.categories || []).map(c => `<div style="margin-bottom:13px"><div class="row" style="font-size:12.5px"><strong>${c.category}</strong><span><strong>${fmtKg(c.current_kg)}</strong> (${c.share_percent}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,c.share_percent)}%;background:${CAT_COLORS[c.category]||"#032e1c"}"></div></div></div>`).join("")}</div>
+      </div>
+      <div class="card">
+        <div class="row"><strong>Top AI Recommendations</strong><button class="btn btn-outline btn-sm" onclick="state.tab='recs';render()">View All →</button></div>
+        <div class="grid mt" style="gap:9px">${state.recs.slice(0,3).map(r => `<div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)"><div class="row"><span class="badge b-green">${esc(r.category)}</span><strong style="font-size:18px">${r.priority_score}</strong></div><div style="font-weight:800;font-size:13.5px;margin-top:4px">${esc(r.title)}</div><div style="font-size:11.5px;color:var(--forest);font-weight:700;margin-top:4px">Est. saving ~${fmtKg(r.estimated_saving_kg)}</div></div>`).join("")}</div>
+      </div>
+    </div>`;
+}
+
+function renderCarpool() {
+  const list = state.matches ?? state.rides;
+  const hubOpts = HUBS.map(h => `<option value="${esc(h.label)}" ${h.label===state.myHomeHub?"selected":""}>${esc(h.label)}</option>`).join("");
+
+  return `
+    <div class="card card-dark">
+      <div class="row">
+        <div>
+          <div class="pill-row"><span class="badge b-lime">Live Animated Hub Map</span><span class="badge" style="background:rgba(255,255,255,0.12);color:#fff">Two-Way Trip Verification</span></div>
+          <div style="font-size:13px;color:#cbd7cf;margin-top:6px">
+            Click any hub pin on the map to update your personal starting hub (<strong>${ic('pin', 12)} ${esc(state.myHomeHub)}</strong>). Cars animate along active commute corridors; driver <strong>and</strong> rider must both confirm before points & avoided CO₂e unlock.
+          </div>
+        </div>
+        <div class="pill-row">
+          <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2)" onclick="detectMyLocation()">${ic('pin', 13)} Detect Car Hub</button>
+          <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.1);color:#d7f4b5;border-color:rgba(255,255,255,0.2)" onclick="state.showGmapsConfig=!state.showGmapsConfig;render()">${ic('map', 13)} Google Maps API</button>
+          <button class="btn btn-lime btn-sm" onclick="state.showOfferForm=!state.showOfferForm;render()">${state.showOfferForm ? "Close Offer Form" : "+ Offer a Ride"}</button>
+        </div>
+      </div>
+    </div>
+    ${state.showGmapsConfig ? `
+      <div class="card">
+        <div class="row">
+          <div><div class="micro">Google Maps Integration</div><strong>Optional Google Maps Embed API Key</strong><div style="font-size:12px;color:var(--muted)">Paste a key to embed live Google Maps directions directly below. Leave blank to use direct Google Maps links + our built-in Hyderabad animated car map (works offline!).</div></div>
+        </div>
+        <div class="row mt" style="gap:8px">
+          <input id="gm-key-inp" value="${esc(state.gmapsKey)}" placeholder="AIza... (stored only in your browser localStorage)" style="flex:1" />
+          <button class="btn btn-dark btn-sm" onclick="saveGmapsKey()">Save Key</button>
+          <a class="btn btn-lime btn-sm" href="${gmapsDirUrl(state.rides[0])}" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+        </div>
+      </div>` : ''}
+
+    ${state.showOfferForm ? `
+      <form id="offer-form" class="card grid g3">
+        <div><label class="fld">Origin Hub</label><select id="of-origin">${hubOpts}</select></div>
+        <div><label class="fld">Destination Hub</label><select id="of-dest">${HUBS.map(h => `<option value="${esc(h.label)}" ${h.type==='CAMPUS'?"selected":""}>${esc(h.label)}</option>`).join("")}</select></div>
+        <div><label class="fld">Vehicle Type</label><select id="of-veh"><option>Petrol Car</option><option>EV Car</option><option>Diesel Car</option><option>Two-Wheeler</option></select></div>
+        <div><label class="fld">Seats Open</label><input id="of-seats" type="number" min="1" max="6" value="2" required /></div>
+        <div><label class="fld">Distance (km)</label><input id="of-dist" type="number" step="0.1" min="0.5" value="8.5" required /></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn btn-dark" style="width:100%">Publish Route to Live Map →</button></div>
+      </form>` : ""}
+
+    <div class="g-map">
+      ${state.gmapsKey && (list.find(x=>x.id===state.selectedRideId) || list[0])
+        ? `<div class="map-shell" style="min-height:400px"><iframe width="100%" height="410" style="border:0;display:block" loading="lazy" allowfullscreen src="${gmapsEmbedUrl(list.find(x=>x.id===state.selectedRideId) || list[0])}"></iframe></div>`
+        : renderLiveMap(list, false)}
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+        <div>
+          <div class="micro">Personalized Matcher</div>
+          <h3 style="margin:4px 0 6px;font-size:18px;letter-spacing:-0.02em">Your Best Commute Matches</h3>
+          <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">Scored by hub distance (40), destination (30), departure window (20), and recurring route (10).</p>
+          <div>
+            <label class="fld">My Preferred Starting Hub</label>
+            <select onchange="setMyHub(this.value)">${hubOpts}</select>
+          </div>
+          <div class="grid mt" style="gap:9px;max-height:230px;overflow-y:auto">
+            ${(state.matches || []).slice(0,3).map(m => `
+              <div onclick="selectRide('${m.id}')" style="cursor:pointer;border:1px solid ${state.selectedRideId===m.id?'var(--dark)':'var(--line)'};background:${state.selectedRideId===m.id?'var(--lime-soft)':'#fbfcfa'};border-radius:14px;padding:11px">
+                <div class="row"><strong style="font-size:12.5px">${esc(m.origin.split(' ')[0])} → ${esc(m.destination.split(' ')[0])}</strong><span class="badge b-dark">${m.match_score}% Match</span></div>
+                <div style="font-size:11px;color:var(--ink-soft);margin-top:3px">${esc(m.driver_name)} · ${m.vehicle_type} · ${m.available_seats} seat(s) left</div>
+                <div style="font-size:10.5px;color:var(--forest);margin-top:3px">${(m.match_reasons||[]).slice(0,2).join(" · ")}</div>
+              </div>`).join("") || `<div style="font-size:12px;color:var(--muted)">No open rides found. Offer one above!</div>`}
+          </div>
+        </div>
+        <div class="pill-row">
+          <button class="btn btn-outline btn-sm" onclick="state.matches=null;render()">Show All (${state.rides.length})</button>
+          <button class="btn btn-lime btn-sm" onclick="refreshMatches()">↻ Score From My Hub</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2">${list.map(r => {
+      const isDriver = r.driver_id === state.user?.id;
+      const myReq = (r.requests || []).find(q => q.passenger_id === state.user?.id);
+      const canConfirm = !r.points_awarded && ((isDriver && !r.driver_confirmed) || (myReq && myReq.status === "ACCEPTED" && !myReq.passenger_confirmed));
+      const pendingReqs = isDriver ? (r.requests || []).filter(q => q.status === "PENDING") : [];
+      const isSel = state.selectedRideId === r.id;
+
+      return `
+      <div class="card" style="${isSel ? 'border-color:var(--dark);box-shadow:0 0 0 2px var(--lime)' : ''}" onclick="state.selectedRideId='${r.id}'">
+        <div class="row">
+          <div class="pill-row">
+            <span class="badge ${r.status==='COMPLETED'?'b-sky':'b-green'}">${r.status}</span>
+            ${r.is_recurring ? '<span class="badge b-violet">Recurring</span>' : ''}
+            ${r.points_awarded ? `<span class="badge b-lime">${ic('check', 11)} Two-Way Verified</span>` : ''}
+            ${r.match_score != null ? `<span class="badge b-dark">${r.match_score}% Match</span>` : ''}
+          </div>
+          <strong style="font-size:12px">${r.distance_km} km · ${esc(r.vehicle_type)}</strong>
+        </div>
+        <div style="font-size:16px;font-weight:800;margin:10px 0 6px;letter-spacing:-0.02em">${esc(r.origin)} → ${esc(r.destination)}</div>
+        <div class="row" style="font-size:12px;color:var(--ink-soft)">
+          <span class="user-chip"><div class="avatar dark" style="width:26px;height:26px;font-size:10px">${initials(r.driver_name)}</div> Driver: <strong>${esc(r.driver_name)}</strong> (${r.driver_confirmed?"Confirmed":"Pending"})</span>
+          <span>${r.available_seats}/${r.total_seats} seats open</span>
+        </div>
+        ${r.points_awarded ? `<div style="margin-top:8px;display:inline-block;background:var(--lime-soft);padding:5px 10px;border-radius:8px;font-weight:800;color:#273e09;font-size:12px">Avoided CO₂e: ${fmtKg(r.avoided_co2_kg)}</div>` : ''}
+        ${pendingReqs.length ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+          <div class="micro" style="margin-bottom:6px">Pending Seat Requests</div>
+          ${pendingReqs.map(q => `<div class="row" style="font-size:12px;margin-bottom:4px"><span><strong>${esc(q.passenger_name)}</strong> (${esc(q.pickup_hub)})</span><div class="pill-row"><button class="btn btn-lime btn-sm" onclick="event.stopPropagation();respondReq('${q.id}','ACCEPTED')">Accept</button><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();respondReq('${q.id}','REJECTED')">Reject</button></div></div>`).join("")}
+        </div>` : ''}
+        <div class="row mt" style="justify-content:space-between">
+          <a class="btn btn-outline btn-sm" href="${gmapsDirUrl(r)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${ic('map', 13)} Google Maps ↗</a>
+          <div class="pill-row">
+            ${!isDriver && !myReq && r.status==='OPEN' && r.available_seats>0 ? `<button class="btn btn-dark btn-sm" onclick="event.stopPropagation();reqSeat('${r.id}','${esc(state.myHomeHub)}')">Request Seat →</button>` : ''}
+            ${myReq && !r.points_awarded ? `<span class="badge ${myReq.status==='ACCEPTED'?'b-green':'b-amber'}">My Request: ${myReq.status}</span>` : ''}
+            ${canConfirm ? `<button class="btn btn-lime btn-sm" onclick="event.stopPropagation();confirmRide('${r.id}')">Confirm Completed Trip ${ic('check', 13)}</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+}
+
+function renderCommunity() {
+  return `
+    <div class="card card-dark">
+      <div class="row">
+        <div>
+          <div class="pill-row"><span class="badge b-lime">${esc(state.activeComm?.community_type)} PILOT</span><span class="badge" style="background:rgba(255,255,255,0.12);color:#fff">${state.members.length} Members</span></div>
+          <h3 style="font-size:24px;margin:8px 0 4px;letter-spacing:-0.03em">${esc(state.activeComm?.name)}</h3>
+          <p style="margin:0;font-size:13px;color:#c2d0c7">${esc(state.activeComm?.description || state.activeComm?.location)}</p>
+        </div>
+        <div style="text-align:right">
+          <div class="micro" style="color:var(--lime)">Community Invite Code</div>
+          <div style="font-size:22px;font-weight:900;font-family:monospace;margin:4px 0">${esc(state.activeComm?.invite_code)}</div>
+          <button class="btn btn-lime btn-sm" onclick="navigator.clipboard?.writeText('${esc(state.activeComm?.invite_code)}');toast('Copied invite code!')">Copy Code</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Communities You Can Switch Between -->
+    <div class="grid g2">
+      ${state.communities.map(c => `
+        <div class="card" style="${c.id===state.activeComm?.id ? 'border-color:var(--dark);background:var(--lime-soft)' : ''}">
+          <div class="row"><span class="badge ${c.community_type==='COLLEGE'?'b-dark':'b-sky'}">${c.community_type}</span><span class="badge b-slate">${c.member_count ?? ''} members</span></div>
+          <h3 style="margin:8px 0 4px;font-size:17px">${esc(c.name)}</h3>
+          <div style="font-size:12px;color:var(--ink-soft)">${esc(c.location)} · Role: <strong>${c.member_role}</strong> · Code: <code>${esc(c.invite_code)}</code></div>
+          <div class="mt">${c.id===state.activeComm?.id ? '<span class="badge b-lime">Active Community</span>' : `<button class="btn btn-dark btn-sm" onclick="switchPilot('${c.id}')">Switch Here →</button>`}</div>
+        </div>`).join("")}
+    </div>
+
+    <!-- Join or Create a New Community -->
+    <div class="grid g2">
+      <form id="join-comm-form" class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="micro">Join With Invite Code</div>
+        <strong>Join Another Campus or Colony</strong>
+        <input id="jc-code" placeholder="e.g. GIT-CAMPUS or SUNRISE-RES" required />
+        <button class="btn btn-dark">Join Community →</button>
+      </form>
+      <form id="create-comm-form" class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="micro">One Platform · Zero Separate Code</div>
+        <strong>Create New Community</strong>
+        <div class="grid g2" style="gap:8px">
+          <input id="cc-name" placeholder="Community name" required />
+          <select id="cc-type"><option value="COLLEGE">COLLEGE</option><option value="RESIDENTIAL">RESIDENTIAL</option></select>
+        </div>
+        <input id="cc-loc" placeholder="City / Location" required />
+        <button class="btn btn-lime">Create as Admin →</button>
+      </form>
+    </div>
+
+    <!-- Members Directory -->
+    <div class="card">
+      <div class="row"><strong>Community Members Directory</strong><span class="badge b-green">Privacy-Safe Profiles</span></div>
+      <div class="grid g3 mt">
+        ${state.members.map(m => `
+          <div class="comm-card-member">
+            <div class="user-chip">
+              <div class="avatar ${m.user_id===state.user?.id?'':'dark'}">${initials(m.name)}</div>
+              <div>
+                <div style="font-size:13px;font-weight:800">${esc(m.name)} ${m.user_id===state.user?.id?'<span class="badge b-lime">YOU</span>':''}</div>
+                <div style="font-size:11px;color:var(--muted)">${m.role} · <span style="color:${m.status==='ACTIVE'?'#15803d':'#b45309'};font-weight:700">${m.status}</span></div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <strong style="font-size:13px">${m.eco_points} pts</strong>
+              ${m.status==='PENDING' && state.activeComm?.member_role==='ADMIN' ? `<div><button class="btn btn-lime btn-sm" style="margin-top:4px;padding:3px 8px;font-size:10px" onclick="approveMem('${m.id}')">Approve</button></div>` : ''}
+            </div>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function barChartSVG(categories) {
+  if (!categories || !categories.length) return "";
+  const maxVal = Math.max(10, ...categories.flatMap(c => [c.baseline_kg, c.current_kg]));
+  const w = 640, h = 230, padL = 42, padB = 38, chartH = h - padB - 28, colW = (w - padL - 20) / categories.length;
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto"><line x1="${padL}" y1="${24+chartH}" x2="${w-10}" y2="${24+chartH}" stroke="#dce1d6" stroke-width="1.5"/>${categories.map((c, i) => {
+    const x = padL + i * colW + 24;
+    const bh = (c.baseline_kg / maxVal) * chartH;
+    const ch = (c.current_kg / maxVal) * chartH;
+    return `<rect x="${x}" y="${24+chartH-bh}" width="32" height="${bh}" rx="6" fill="#032e1c"/><rect x="${x+38}" y="${24+chartH-ch}" width="32" height="${ch}" rx="6" fill="#18ac76"/><text x="${x+35}" y="${h-14}" text-anchor="middle" font-size="11" font-weight="800" fill="#171717">${c.category}</text><text x="${x+16}" y="${18+chartH-bh}" text-anchor="middle" font-size="10" fill="#475569">${Math.round(c.baseline_kg)}</text><text x="${x+54}" y="${18+chartH-ch}" text-anchor="middle" font-size="10" font-weight="800" fill="#032e1c">${Math.round(c.current_kg)}</text>`;
+  }).join("")}<rect x="${w-220}" y="2" width="12" height="12" rx="3" fill="#032e1c"/><text x="${w-203}" y="12" font-size="11" font-weight="700">Baseline (kg)</text><rect x="${w-110}" y="2" width="12" height="12" rx="3" fill="#18ac76"/><text x="${w-93}" y="12" font-size="11" font-weight="700" fill="#032e1c">Current (kg)</text></svg>`;
+}
+
+function renderCarbon() {
+  const opts = state.factors.filter(f => f.subtype !== "default").map(f => `<option value="${f.category}|${f.subtype}|${f.factor_kg_per_unit}|${f.unit}">${f.category} — ${f.label} (${f.factor_kg_per_unit} kg/${f.unit})</option>`).join("");
+  return `<div class="grid g2">
+    <form class="card" id="act-form" style="display:flex;flex-direction:column;gap:12px">
+      <div><div class="micro">Immutable Factor Snapshot</div><strong style="font-size:17px">Record Carbon Activity</strong></div>
+      <div><label class="fld">Category & Factor</label><select id="act-factor">${opts}</select></div>
+      <div class="grid g2"><div><label class="fld">Quantity</label><input id="act-val" type="number" step="any" min="0.1" value="25" required /></div><div><label class="fld">Data Quality</label><select id="act-q"><option>ESTIMATED</option><option>MEASURED</option><option>SIMULATED</option></select></div></div>
+      <div><label class="fld">Note</label><input id="act-note" placeholder="e.g. ${esc(state.myHomeHub)} commute" /></div>
+      <label style="font-size:12px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="act-base" style="width:auto" /> Mark as historical baseline period</label>
+      <div id="act-preview" style="background:var(--lime-soft);border:1px solid #cce969;padding:12px;border-radius:12px;font-size:13px;font-weight:800;color:#233707"></div>
+      <button class="btn btn-dark" style="padding:12px">Submit Activity Record →</button>
+    </form>
+    <div class="card"><strong>Community Activity Ledger (${state.activities.length})</strong><div style="overflow:auto;max-height:390px;margin-top:10px"><table><thead><tr><th>Date</th><th>Member</th><th>Category</th><th>CO₂e</th><th>Period</th></tr></thead><tbody>${state.activities.slice(0,25).map(a=>`<tr><td>${a.activity_date}</td><td>${esc(a.user_name)}</td><td><span class="badge b-green">${a.category}</span></td><td><strong>${fmtKg(a.emissions_kg)}</strong></td><td><span class="badge ${a.is_baseline?"b-slate":"b-sky"}">${a.is_baseline?"BASE":"CURR"}</span></td></tr>`).join("")}</tbody></table></div></div>
+  </div>`;
+}
+
+function askAIPlanner(question) {
+  const q = String(question || "").toLowerCase();
+  const s = state.summary || {};
+  const top = state.recs[0];
+  const hotspot = s.top_hotspot;
+  const openRides = state.rides.filter(r => r.status === "OPEN").length;
+  const sc = state.scenario || {};
+  let ans = "";
+
+  if (q.includes("transport") || q.includes("carpool") || q.includes("commute")) {
+    ans = `Transport Plan for ${state.activeComm?.name}: Currently ${openRides} open carpool route(s) are live on the map. Prioritizing recurring hubs from ${state.myHomeHub} with two-way trip confirmation can displace solo petrol trips (0.171 kg CO₂e/km) immediately. Suggested campaign: Launch a 7-day carpool challenge paired with a No-Vehicle Day.`;
+  } else if (q.includes("low") || q.includes("quick") || q.includes("easy")) {
+    const easiest = [...state.recs].sort((a,b) => b.feasibility_score - a.feasibility_score)[0] || top;
+    ans = easiest
+      ? `Fastest High-Feasibility Win: "${easiest.title}" (Feasibility ${easiest.feasibility_score}/100, Est. saving ~${fmtKg(easiest.estimated_saving_kg)}). Start it right below and assign a member to upload checklist evidence for admin verification.`
+      : `Log more activities first so the hybrid planner can rank quick wins.`;
+  } else if (q.includes("50%") || q.includes("what if") || q.includes("predict") || q.includes("save")) {
+    ans = `Scenario Estimate (Deterministic): Under your current sliders (${state.sliders.carpool_adoption_pct}% carpool, ${state.sliders.electricity_cut_pct}% power cut, ${state.sliders.waste_compost_pct}% composting), ${state.activeComm?.name} could avoid ~${fmtKg(sc.projected_saving_kg)} (${sc.projected_reduction_percent ?? 0}% drop) — annualized ~${fmtKg(sc.annualized_saving_kg)}/yr. Note: transparent calculation, not an ML forecast.`;
+  } else if (q.includes("campaign") || q.includes("event") || q.includes("join")) {
+    const up = state.events.filter(e => e.status === "UPCOMING");
+    ans = up.length
+      ? `Recommended Next Campaign: "${up[0].title}" (${up[0].registered_count} already registered, +${up[0].points_reward} pts each). Pair it with a voice advisory reminder 24 hours before start.`
+      : `All campaigns are completed! Create a new No-Vehicle Day or Energy Audit under Admin Overview.`;
+  } else {
+    ans = `Live AI Summary for ${state.activeComm?.name}: #1 emission hotspot is ${hotspot?.category || "N/A"} (${hotspot?.share_percent ?? 0}% share, ${fmtKg(hotspot?.current_kg)}). Top ranked action is "${top?.title || "Log data"}" with score ${top?.priority_score ?? "—"} using S = 0.4I + 0.3F + 0.2P + 0.1C. Verified avoided so far: ${fmtKg(s.avoided_emissions_kg)}.`;
+  }
+  state.aiReply = ans;
+  render();
+  voiceSpeak(ans);
+}
+
+function renderRecs() {
+  const top = state.recs[0];
+  return `
+    <div class="card card-dark">
+      <div class="row">
+        <div>
+          <div class="micro" style="color:var(--lime)">● Hybrid AI Planner · Voice Enabled</div>
+          <strong style="font-size:18px;letter-spacing:-0.02em">S = 0.4×Impact + 0.3×Feasibility + 0.2×Participation + 0.1×Confidence</strong>
+          <div style="font-size:12px;color:#b2c4b9;margin-top:3px">Transparent prototype weights (0–100) · Zero black-box LLM · Instant voice briefing</div>
+        </div>
+        <div class="pill-row">
+          <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2)" onclick="speakDailyBriefing()">${ic('volume', 13)} Read Plan Aloud</button>
+          <button class="btn btn-lime btn-sm" onclick="regenRecs()">↻ Regenerate Plan</button>
+        </div>
+      </div>
+
+      <!-- Interactive Offline AI Advisor Prompt -->
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.1)">
+        <form id="ai-ask-form" class="row" style="gap:8px">
+          <input id="ai-ask-input" placeholder="Ask GreenCircle AI Planner (e.g., How do we cut transport fast? Best quick win? What if 50% carpool?)" style="flex:1;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.16);color:#fff" />
+          <button class="btn btn-lime btn-sm">Ask AI →</button>
+        </form>
+        <div class="pill-row mt" style="margin-top:8px">
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.09);color:#d7f4b5" onclick="askAIPlanner('How do we cut transport fast?')">Cut transport fast</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.09);color:#d7f4b5" onclick="askAIPlanner('Best easy quick win')">Quickest win</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.09);color:#d7f4b5" onclick="askAIPlanner('What if 50% carpool?')">Scenario estimate</button>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.09);color:#d7f4b5" onclick="askAIPlanner('Which campaign next?')">Best campaign next</button>
+        </div>
+        ${state.aiReply ? `<div style="margin-top:12px;background:rgba(215,244,181,0.12);border:1px solid rgba(215,244,181,0.35);border-radius:14px;padding:12px 14px;font-size:13px;color:#effae2;line-height:1.5">
+          <div class="row"><strong style="color:var(--lime)">AI Advisor Response</strong><button class="btn btn-sm" style="padding:3px 9px;background:var(--lime);color:var(--dark)" onclick="voiceSpeak(state.aiReply,true)">${ic('volume', 12)} Replay</button></div>
+          <div style="margin-top:4px">${esc(state.aiReply)}</div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <div class="grid g2">${state.recs.map((r, i) => `
+      <div class="card" style="${i===0?'border-color:var(--dark);box-shadow:0 0 0 2px var(--lime)':''}">
+        <div class="row">
+          <div class="pill-row">
+            ${i===0?'<span class="badge b-lime">#1 Priority</span>':''}
+            <span class="badge b-green">${r.category}</span>
+            <span class="badge ${r.status==='ACCEPTED'?'b-sky':'b-amber'}">${r.status}</span>
+          </div>
+          <strong style="font-size:28px;letter-spacing:-0.04em">${r.priority_score}</strong>
+        </div>
+        <h3 style="margin:10px 0 7px;font-size:16px">${esc(r.title)}</h3>
+        <div style="background:#f6f7f2;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:12px;color:var(--ink-soft);line-height:1.45">
+          <div><strong style="color:var(--ink)">Problem:</strong> ${esc(r.problem_statement)}</div>
+          <div style="margin-top:4px"><strong style="color:var(--ink)">Why:</strong> ${esc(r.description)}</div>
+        </div>
+        <div class="grid g4 mt" style="gap:8px;font-size:10.5px">
+          ${[["Impact 40%", r.impact_score, "#032e1c"],["Feas. 30%", r.feasibility_score, "#18ac76"],["Partic. 20%", r.participation_score, "#6d28d9"],["Conf. 10%", r.confidence_score, "#0284c7"]].map(([lb,v,col])=>`
+            <div style="background:var(--bg);border-radius:10px;padding:7px">
+              <div class="row" style="gap:2px"><span>${lb}</span><strong>${v}</strong></div>
+              <div class="bar-track" style="height:6px;margin-top:4px"><div class="bar-fill" style="width:${Math.min(100,v)}%;background:${col}"></div></div>
+            </div>`).join("")}
+        </div>
+        ${(() => {
+          const steps = getChecklist(r);
+          const marks = Array.isArray(state.aiChecks[r.id]) ? state.aiChecks[r.id] : Array(steps.length).fill(false);
+          const done = marks.filter(Boolean).length;
+          return `<div class="mt" style="border-top:1px solid var(--line);padding-top:10px">
+            <div class="row" style="margin-bottom:6px"><span class="micro" style="color:var(--muted)">Action Checklist</span><span class="badge ${done===steps.length?'b-lime':'b-slate'}">${ic('check', 11)} ${done}/${steps.length} Done</span></div>
+            <div class="bar-track" style="height:5px;margin:0 0 8px"><div class="bar-fill" style="width:${Math.round((done/steps.length)*100)}%;background:#18ac76"></div></div>
+            <div style="display:grid;gap:5px">${steps.map((st, idx) => `<div class="check-item ${marks[idx]?'done':''}" onclick="toggleCheck('${r.id}',${idx},${steps.length})"><span class="tick-box">${ic("check", 11)}</span><span>${esc(st)}</span></div>`).join("")}</div>
+          </div>`;
+        })()}
+        <div class="row mt">
+          <span style="font-size:12px;font-weight:800;color:var(--forest)">Est. saving ~${fmtKg(r.estimated_saving_kg)}</span>
+          <div class="pill-row">
+            <button class="btn btn-outline btn-sm" onclick="voiceSpeak('${esc(r.title)}. ${esc(r.problem_statement)}. Estimated saving ${Math.round(r.estimated_saving_kg)} kilograms.', true)" title="Read aloud">${ic('volume', 13)}</button>
+            <button class="btn btn-dark btn-sm" onclick="startAct('${r.id}')">Accept & Start →</button>
+          </div>
+        </div>
+      </div>`).join("")}
+    </div>
+
+    <div class="card">
+      <div class="row"><strong>Action Implementation Tracker</strong><span class="badge b-slate">PLANNED → COMPLETED → VERIFIED</span></div>
+      <div style="overflow:auto;margin-top:10px">
+        <table><thead><tr><th>Action</th><th>Owner</th><th>Status</th><th>Est.</th><th>Verified</th><th>Next</th></tr></thead>
+        <tbody>${state.actions.map(a=>`<tr><td><strong>${esc(a.title)}</strong></td><td>${esc(a.user_name)}</td><td><span class="badge ${a.action_status==='VERIFIED'?'b-lime':a.action_status==='COMPLETED'?'b-amber':'b-sky'}">${a.action_status}</span></td><td>${fmtKg(a.estimated_saving_kg)}</td><td>${a.verified_saving_kg>0?fmtKg(a.verified_saving_kg):'—'}</td><td>${a.action_status==='PLANNED'?`<button class="btn btn-outline btn-sm" onclick="completeAct('${a.id}')">Complete</button>`:a.action_status==='COMPLETED'&&state.activeComm?.member_role==='ADMIN'?`<button class="btn btn-lime btn-sm" onclick="verifyAct('${a.id}',${a.estimated_saving_kg})">Verify +60</button>`:a.action_status==='VERIFIED'?`+${a.points_awarded} pts`:'Pending'}</td></tr>`).join("")}</tbody></table>
+      </div>
+    </div>`;
+}
+
+function renderCampaigns() {
+  const isAdmin = state.activeComm?.member_role === "ADMIN";
+  return `
+    <div class="card card-dark">
+      <div class="row">
+        <div>
+          <div class="micro" style="color:var(--lime)">● Community Mobilization</div>
+          <strong style="font-size:18px">${state.events.length} Campaigns · ${state.events.reduce((a,e)=>a+e.registered_count,0)} Total Joined · ${state.events.reduce((a,e)=>a+e.attended_count,0)} Verified Attended</strong>
+        </div>
+        ${isAdmin ? `<button class="btn btn-lime btn-sm" onclick="state.showEventForm=!state.showEventForm;render()">${state.showEventForm?'Close':'+ Create Campaign'}</button>` : ''}
+      </div>
+    </div>
+    ${state.showEventForm && isAdmin ? `
+      <form id="ev-form" class="card grid g3">
+        <input id="ev-title" placeholder="Campaign Title (e.g. Zero Plastic Week)" required />
+        <select id="ev-type"><option>NO_VEHICLE_DAY</option><option>MARATHON</option><option>PLANTATION</option><option>ENERGY_AUDIT</option><option>WORKSHOP</option></select>
+        <input id="ev-loc" placeholder="Location / Block" required />
+        <input id="ev-pts" type="number" min="10" value="50" placeholder="Points" required />
+        <input id="ev-save" type="number" step="0.1" min="0.5" value="3.0" placeholder="Est kg CO2e / person" required />
+        <button class="btn btn-dark">Publish & Announce →</button>
+      </form>` : ''}
+    <div class="grid g2">${state.events.map(ev=>`
+      <div class="card">
+        <div class="row"><div class="pill-row"><span class="badge b-violet">${esc(ev.event_type)}</span><span class="badge ${ev.status==='COMPLETED'?'b-slate':'b-green'}">${ev.status}</span></div><span class="badge b-dark">+${ev.points_reward} pts</span></div>
+        <h3 style="margin:10px 0 6px">${esc(ev.title)}</h3>
+        <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px">${esc(ev.description)}</p>
+        <div class="pill-row" style="margin-bottom:10px">
+          ${(ev.participants || []).map(p => `<span class="badge ${p.participation_status==='ATTENDED'?'b-lime':'b-slate'}" style="text-transform:none">${esc(p.name.split(' ')[0])} · ${p.participation_status==='ATTENDED'?'Done':'Joined'}</span>`).join("") || `<span style="font-size:11px;color:var(--muted)">No participants yet — be first!</span>`}
+        </div>
+        <div class="row" style="font-size:12px;border-top:1px solid var(--line);padding-top:10px">
+          <span>${esc(ev.location)} · ${ev.registered_count} joined · ${ev.attended_count} attended</span>
+          ${!ev.user_status?`<button class="btn btn-dark btn-sm" onclick="regEv('${ev.id}','${esc(ev.title)}')">Join Campaign →</button>`:ev.user_status==='REGISTERED'?`<button class="btn btn-lime btn-sm" onclick="attEv('${ev.id}','${esc(ev.title)}')">Record Attendance</button>`:`<span class="badge b-lime">${ic('check', 11)} Attended</span>`}
+        </div>
+      </div>`).join("")}
+    </div>`;
+}
+
+function renderAdmin() {
+  const ov = state.adminOverview || [];
+  const totalCommunities = ov.length;
+  const totalMembers = ov.reduce((a,x)=>a+x.members.length, 0);
+  const totalPendingMembers = ov.reduce((a,x)=>a+x.pendingMembers, 0);
+  const totalPendingActions = ov.reduce((a,x)=>a+x.pendingActions, 0);
+  const totalAvoided = ov.reduce((a,x)=>a+(x.summary.avoided_emissions_kg||0), 0);
+  const totalJoined = ov.reduce((a,x)=>a+x.totalReg, 0);
+  const totalAtt = ov.reduce((a,x)=>a+x.totalAtt, 0);
+  const isAdminHere = state.activeComm?.member_role === "ADMIN";
+
+  return `
+    <div class="card card-dark">
+      <div class="row">
+        <div>
+          <div class="micro" style="color:var(--lime)">● Overall Command Center · Cross-Community View</div>
+          <h3 style="margin:6px 0 3px;font-size:22px;letter-spacing:-0.03em">All Communities, Campaigns & Actions</h3>
+          <div style="font-size:12.5px;color:#b8c8be">Aggregated live across every Campus & Residential community you belong to</div>
+        </div>
+        <button class="btn btn-lime btn-sm" onclick="speakAdminBrief()">${ic('volume', 13)} Speak Overall Report</button>
+      </div>
+    </div>
+
+    <div class="grid g4">
+      <div class="card"><div class="kpi-label">Total Communities</div><div class="kpi-val">${totalCommunities}</div><div class="kpi-sub">College + Residential unified</div></div>
+      <div class="card"><div class="kpi-label">Total Members</div><div class="kpi-val">${totalMembers}</div><div class="kpi-sub">${totalPendingMembers} pending approval</div></div>
+      <div class="card card-lime"><div class="kpi-label">Overall Avoided CO₂e</div><div class="kpi-val">${fmtKg(totalAvoided)}</div><div class="kpi-sub">${totalPendingActions} actions awaiting verify</div></div>
+      <div class="card card-dark"><div class="kpi-label">Campaign Participation</div><div class="kpi-val" style="color:var(--lime)">${totalJoined}</div><div class="kpi-sub">${totalAtt} verified attended</div></div>
+    </div>
+
+    <!-- Side-by-side Community & Campaigns Summary -->
+    <div class="card">
+      <div class="row"><strong>Cross-Community Portfolio Overview</strong><span class="badge b-green">Live Aggregated</span></div>
+      <div style="overflow:auto;margin-top:10px">
+        <table>
+          <thead><tr><th>Community</th><th>Type</th><th>Members</th><th>#1 Hotspot</th><th>Campaigns Joined</th><th>Rides</th><th>Avoided CO₂e</th><th></th></tr></thead>
+          <tbody>
+            ${ov.map(x => `<tr>
+              <td><strong>${esc(x.comm.name)}</strong><div style="font-size:10.5px;color:var(--muted)">Code: <code>${esc(x.comm.invite_code)}</code></div></td>
+              <td><span class="badge ${x.comm.community_type==='COLLEGE'?'b-dark':'b-sky'}">${x.comm.community_type}</span></td>
+              <td><strong>${x.members.length}</strong> ${x.pendingMembers?`<span class="badge b-amber">${x.pendingMembers} pending</span>`:''}</td>
+              <td><strong>${esc(x.summary.top_hotspot?.category || '—')}</strong> (${x.summary.top_hotspot?.share_percent ?? 0}%)</td>
+              <td><strong>${x.totalReg}</strong> joined / ${x.totalAtt} att (${x.events.length} events)</td>
+              <td>${x.rides.filter(r=>r.status==='OPEN').length} open · ${x.rides.filter(r=>r.points_awarded).length} verified</td>
+              <td><strong style="color:var(--forest)">${fmtKg(x.summary.avoided_emissions_kg)}</strong></td>
+              <td>${x.comm.id===state.activeComm?.id?'<span class="badge b-lime">Viewing</span>':`<button class="btn btn-outline btn-sm" onclick="switchPilot('${x.comm.id}')">Switch →</button>`}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    ${isAdminHere ? `
+    <div class="grid g2">
+      <!-- Pending Members & Action Verification -->
+      <div class="card">
+        <div class="row"><strong>Verify Members & Actions (${esc(state.activeComm?.name)})</strong></div>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+          ${state.members.filter(m=>m.status==='PENDING').map(m=>`<div class="comm-card-member"><div><strong>${esc(m.name)}</strong><div style="font-size:11px;color:var(--muted)">${esc(m.email)} · Pending Member</div></div><button class="btn btn-lime btn-sm" onclick="approveMem('${m.id}')">Approve ${ic('check', 12)}</button></div>`).join("") || `<div style="font-size:12px;color:var(--muted)">All members approved!</div>`}
+          ${state.actions.filter(a=>a.action_status!=='VERIFIED').map(a=>`<div class="comm-card-member"><div><strong>${esc(a.title)}</strong><div style="font-size:11px;color:var(--muted)">${esc(a.user_name)} · ${a.action_status} (~${fmtKg(a.estimated_saving_kg)})</div></div><button class="btn btn-dark btn-sm" onclick="verifyAct('${a.id}',${a.estimated_saving_kg})">Verify +60 pts</button></div>`).join("") || `<div style="font-size:12px;color:var(--muted)">All actions verified!</div>`}
+        </div>
+      </div>
+
+      <!-- Broadcast Voice + Weather Advisory -->
+      <form id="alert-form" class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="row"><strong>Broadcast Voice & Weather Alert</strong><span class="badge b-sky">Supporting · Spoken Aloud</span></div>
+        <select id="al-type"><option value="HEAVY_RAIN">Heavy Rain Alert</option><option value="HEAT">Heat Advisory</option></select>
+        <input id="al-title" placeholder="e.g. Evening Heavy Rain Near Campus Gate" required />
+        <input id="al-advice" placeholder="e.g. Take metro or covered carpool hubs 20 min early" required />
+        <button class="btn btn-lime">${ic('volume', 13)} Publish & Speak Alert →</button>
+      </form>
+    </div>` : `<div class="card">You are viewing the overall portfolio read-only. Switch to <code>admin@greencircle.edu</code> to approve members, verify actions, or broadcast alerts.</div>`}
+  `;
+}
+
+function renderLeaderboard() {
+  const bal = state.activeComm?.eco_points ?? 0;
+  return `<div class="card"><div class="row"><strong>Verified Leaderboard</strong><span class="badge b-lime">My Balance: ${bal} pts</span></div><div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Rank</th><th>Member</th><th>Points</th><th>Actions</th><th>Events</th><th>Avoided</th><th>Rewards</th></tr></thead><tbody>${state.leaderboard.map(r=>`<tr><td><strong>#${r.rank}</strong></td><td><strong>${esc(r.name)}</strong> ${r.user_id===state.user?.id?'<span class="badge b-lime">YOU</span>':''}</td><td><strong>${r.verified_points}</strong></td><td>${r.verified_actions}</td><td>${r.events_attended}</td><td>${fmtKg(r.estimated_avoided_kg)}</td><td><span class="badge ${r.rewards_eligible?'b-lime':'b-slate'}">${r.rewards_eligible?'Eligible':'Locked'}</span></td></tr>`).join("")}</tbody></table></div></div>
+  <div class="row"><strong>Reward Coupons</strong><span class="badge b-amber">Supporting Feature</span></div>
+  <div class="grid g3">${state.rewards.map(c=>`<div class="card"><div class="row"><span class="badge b-dark">${esc(c.discount_label)}</span><strong>${c.points_cost} pts</strong></div><h3 style="margin:8px 0 3px;font-size:15px">${esc(c.title)}</h3><div style="font-size:12px;color:var(--muted)">${esc(c.partner)} · ${c.stock} left</div><div class="mt"><button class="btn btn-lime btn-sm" ${bal<c.points_cost||c.stock<=0?'disabled':''} onclick="redeem('${c.id}')">Redeem Coupon</button></div></div>`).join("")}</div>
+  ${state.redemptions.length?`<div class="card"><strong>My Redeemed Vouchers</strong><div class="grid g2 mt">${state.redemptions.map(x=>`<div style="background:var(--lime-soft);border:1px solid #cce969;padding:12px;border-radius:12px" class="row"><div><strong>${esc(x.coupon_title)}</strong></div><code style="background:var(--dark);color:var(--lime);padding:5px 10px;border-radius:8px;font-weight:800">${esc(x.voucher_code)}</code></div>`).join("")}</div></div>`:""}`;
+}
+
+function renderImpact() {
+  const imp = state.impact, sc = state.scenario;
+  return `<div class="grid g4"><div class="card"><div class="kpi-label">Baseline</div><div class="kpi-val">${fmtKg(imp?.baseline_kg)}</div></div><div class="card"><div class="kpi-label">Current</div><div class="kpi-val">${fmtKg(imp?.current_kg)}</div></div><div class="card card-lime"><div class="kpi-label">Verified Avoided</div><div class="kpi-val">${fmtKg(imp?.verified_avoided_kg)}</div></div><div class="card card-dark"><div class="kpi-label">Potential Saving</div><div class="kpi-val" style="color:var(--lime)">${fmtKg(imp?.estimated_potential_saving_kg)}</div></div></div>
+  <div class="card"><strong>Baseline vs Current Emissions (kg CO₂e)</strong><div class="mt">${barChartSVG(imp?.categories || [])}</div></div>
+  <div class="card"><div class="row"><strong>Future Impact Estimator</strong><span class="badge b-sky">Deterministic Scenario</span></div><div class="grid g2 mt" style="align-items:center"><div style="display:flex;flex-direction:column;gap:10px">${[["carpool_adoption_pct","Carpool Shift"],["electricity_cut_pct","Electricity Cut"],["waste_compost_pct","Waste Composting"],["water_cut_pct","Water Cut"]].map(([k,l])=>`<div><div class="row" style="font-size:12px"><strong>${l}</strong><span>${state.sliders[k]}%</span></div><input type="range" min="0" max="100" value="${state.sliders[k]}" style="accent-color:#0c1511;padding:0;border:0;background:transparent" onchange="updateSlider('${k}',this.value)" /></div>`).join("")}</div><div class="card-dark" style="border-radius:18px;padding:22px"><div class="kpi-label" style="color:var(--lime)">Projected Saving</div><div style="font-size:38px;font-weight:800;margin:6px 0">${fmtKg(sc?.projected_saving_kg)}</div><div style="font-size:12.5px;color:#d6e0d9">${sc?.projected_reduction_percent??0}% est. cut · ${fmtKg(sc?.annualized_saving_kg)}/yr</div></div></div></div>`;
+}
+
+function render() {
+  const root = document.getElementById("root");
+  if (!state.user) {
+    root.innerHTML = renderLogin();
+    const f = document.getElementById("login-form");
+    if (f) f.onsubmit = e => { e.preventDefault(); login(document.getElementById("lg-email").value, document.getElementById("lg-pass").value); };
+    const rf = document.getElementById("register-form");
+    if (rf) rf.onsubmit = e => {
+      e.preventDefault();
+      registerNewPerson(
+        document.getElementById("rg-name").value,
+        document.getElementById("rg-email").value,
+        document.getElementById("rg-pass").value,
+        document.getElementById("rg-comm").value,
+        document.getElementById("rg-hub").value
+      );
+    };
+    return;
+  }
+  const openRidesCount = state.rides.filter(r => r.status === "OPEN").length;
+  const totalJoinedAll = state.events.reduce((a,e)=>a+(e.registered_count||0),0);
+  const tabs = [
+    ["dashboard", "Dashboard", ""],
+    ["carpool", "Carpool & Map", openRidesCount + " live"],
+    ["community", "Community Hub", state.members.length],
+    ["carbon", "Carbon Log", ""],
+    ["recs", "AI Plan", state.recs.length],
+    ["campaigns", "Campaigns", totalJoinedAll],
+    ["leaderboard", "Rank & Rewards", ""],
+    ["impact", "Impact", ""],
+    ["admin", "Admin Overview", (state.adminOverview||[]).length],
+  ];
+  const body = ({ dashboard: renderDashboard, carpool: renderCarpool, community: renderCommunity, carbon: renderCarbon, recs: renderRecs, campaigns: renderCampaigns, leaderboard: renderLeaderboard, impact: renderImpact, admin: renderAdmin }[state.tab] || renderDashboard)();
+
+  root.innerHTML = `
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">${gcLogoSVG(true)}<div class="brand-word"><div class="top">GreenCircle</div><div class="sub">Carbon Action OS</div></div></div>
+      <div class="pilot-box">
+        <div class="micro">Switch Pilot</div>
+        <div class="pilot-toggle">${state.communities.map(c=>`<button class="pilot-btn ${c.id===state.activeComm?.id?'active':''}" onclick="switchPilot('${c.id}')">${c.community_type==='COLLEGE'?'Campus':'Colony'}</button>`).join("")}</div>
+        <div class="pilot-name">${esc(state.activeComm?.name)}</div>
+        <div class="pilot-meta"><span>${esc(state.activeComm?.member_role)}</span><span style="color:var(--lime);font-weight:800">${state.activeComm?.eco_points ?? 0} pts</span></div>
+      </div>
+      <nav class="nav">${tabs.map(([id, label, chip])=>`<button class="${state.tab===id?'active':''}" onclick="state.tab='${id}';render()"><span>${label}</span>${chip!==''?`<span class="chip">${chip}</span>`:''}</button>`).join("")}</nav>
+      <div style="border-top:1px solid rgba(255,255,255,0.09);padding-top:12px" class="row">
+        <div class="user-chip"><div class="avatar">${initials(state.user.name)}</div><div style="min-width:0"><div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(state.user.name)}</div><div style="font-size:10px;color:#96a49b">${esc(state.myHomeHub.split(' ')[0])}</div></div></div>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.09);color:#fff" onclick="logout()">Exit</button>
+      </div>
+    </aside>
+    <div class="main">
+      <header>
+        <div><h2>${tabs.find(t=>t[0]===state.tab)?.[1] || "Dashboard"}</h2><p>${esc(state.activeComm?.name)} · Personalized for <strong>${esc(state.user.name)}</strong></p></div>
+        <div class="pill-row">
+          <button class="btn btn-outline btn-sm" onclick="toggleTheme()" title="Switch Dark / Light Mode">${state.theme==='dark'? ic('sun',13)+' Light' : ic('moon',13)+' Dark'}</button>
+          <button class="btn ${state.voiceEnabled?'btn-lime':'btn-outline'} btn-sm" onclick="toggleVoice()" title="Toggle Voice Alerts">${state.voiceEnabled ? ic('volume',13)+' Voice ON' : ic('mute',13)+' Voice OFF'}</button>
+          <button class="btn btn-dark btn-sm" onclick="speakDailyBriefing()">${ic('play', 12)} Speak Brief</button>
+          <button class="btn btn-outline btn-sm" onclick="detectMyLocation()" title="Detect nearest Hyderabad hub">${ic('pin', 13)} ${esc(state.myHomeHub.split(' ')[0])}</button>
+          <a href="/docs" target="_blank" class="btn btn-outline btn-sm">API ↗</a>
+        </div>
+      </header>
+      <div class="content">${body}</div>
+    </div>
+  </div>`;
+
+  // Bind dynamic forms
+  const aiF = document.getElementById("ai-ask-form");
+  if (aiF) aiF.onsubmit = e => { e.preventDefault(); askAIPlanner(document.getElementById("ai-ask-input").value); };
+  const evF = document.getElementById("ev-form");
+  if (evF) evF.onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const title = document.getElementById("ev-title").value;
+      await req("/events", { method: "POST", body: JSON.stringify({ community_id: state.activeComm.id, title, event_type: document.getElementById("ev-type").value, location: document.getElementById("ev-loc").value, description: "Created from GreenCircle live campaign console.", event_date: new Date(Date.now()+7*24*3600*1000).toISOString(), estimated_saving_kg_per_participant: Number(document.getElementById("ev-save").value), points_reward: Number(document.getElementById("ev-pts").value) }) });
+      state.showEventForm = false; await loadAll(); render();
+      toast("Campaign published!", false, "New campaign announced: " + title);
+    } catch (err) { toast(err.message, true); }
+  };
+  const alF = document.getElementById("alert-form");
+  if (alF) alF.onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const title = document.getElementById("al-title").value;
+      const advice = document.getElementById("al-advice").value;
+      await req(`/communities/${state.activeComm.id}/weather-alerts`, { method: "POST", body: JSON.stringify({ community_id: state.activeComm.id, alert_type: document.getElementById("al-type").value, severity: "HIGH", title, message: "Broadcast from Admin Overview (simulated advisory).", travel_advice: advice }) });
+      await loadAll(); render();
+      toast("Voice & weather alert broadcast!", false, "Weather alert: " + title + ". " + advice);
+    } catch (err) { toast(err.message, true); }
+  };
+  const offerF = document.getElementById("offer-form");
+  if (offerF) offerF.onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const oLabel = document.getElementById("of-origin").value;
+      const dLabel = document.getElementById("of-dest").value;
+      const o = HUBS.find(h=>h.label===oLabel) || HUBS[0];
+      const d = HUBS.find(h=>h.label===dLabel) || HUBS[5];
+      await req("/rides", { method: "POST", body: JSON.stringify({ community_id: state.activeComm.id, origin: o.label, origin_lat: o.lat, origin_lng: o.lng, destination: d.label, dest_lat: d.lat, dest_lng: d.lng, departure_time: new Date(Date.now()+2*3600*1000).toISOString(), available_seats: Number(document.getElementById("of-seats").value), vehicle_type: document.getElementById("of-veh").value, distance_km: Number(document.getElementById("of-dist").value), is_recurring: true }) });
+      state.showOfferForm = false; await loadAll(); render(); toast("Ride published live onto the hub map!");
+    } catch (err) { toast(err.message, true); }
+  };
+  const joinF = document.getElementById("join-comm-form");
+  if (joinF) joinF.onsubmit = async e => {
+    e.preventDefault();
+    try { const c = await req("/communities/join", { method: "POST", body: JSON.stringify({ invite_code: document.getElementById("jc-code").value, consent_ride_sharing: true }) }); await loadCommunities(); state.activeComm = c; await loadAll(); render(); toast("Joined " + c.name + "!"); } catch (err) { toast(err.message, true); }
+  };
+  const createF = document.getElementById("create-comm-form");
+  if (createF) createF.onsubmit = async e => {
+    e.preventDefault();
+    try { const c = await req("/communities", { method: "POST", body: JSON.stringify({ name: document.getElementById("cc-name").value, community_type: document.getElementById("cc-type").value, location: document.getElementById("cc-loc").value }) }); await loadCommunities(); state.activeComm = c; await loadAll(); render(); toast("Created " + c.name + "! Code: " + c.invite_code); } catch (err) { toast(err.message, true); }
+  };
+  if (state.tab === "carbon") {
+    const upd = () => {
+      const [cat, sub, fac, unit] = document.getElementById("act-factor").value.split("|");
+      const v = Number(document.getElementById("act-val").value || 0);
+      document.getElementById("act-preview").textContent = `Live Preview: ${(v * Number(fac)).toFixed(2)} kg CO₂e (${v} ${unit} × ${fac})`;
+    };
+    document.getElementById("act-factor").onchange = upd;
+    document.getElementById("act-val").oninput = upd;
+    upd();
+    document.getElementById("act-form").onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const [category, subtype] = document.getElementById("act-factor").value.split("|");
+        const created = await req("/activities", { method: "POST", body: JSON.stringify({ community_id: state.activeComm.id, category, subtype, activity_value: Number(document.getElementById("act-val").value), data_quality: document.getElementById("act-q").value, is_baseline: document.getElementById("act-base").checked, note: document.getElementById("act-note").value }) });
+        toast(`Logged ${created.emissions_kg.toFixed(2)} kg CO₂e!`); await loadAll(); render();
+      } catch (err) { toast(err.message, true); }
+    };
+  }
+}
+
+async function setMyHub(label) {
+  state.myHomeHub = label; localStorage.setItem("gc_hyd_hub", label);
+  await refreshMatches();
+  toast("Personalized hub set to " + label + "!");
+}
+async function refreshMatches() {
+  const h = HUBS.find(x=>x.label===state.myHomeHub) || HUBS[0];
+  const destKw = state.activeComm.community_type === "COLLEGE" ? "Gachibowli" : "Hitech";
+  state.matches = await req(`/rides/matches?community_id=${state.activeComm.id}&origin=${encodeURIComponent(h.short)}&destination=${destKw}&origin_lat=${h.lat}&origin_lng=${h.lng}`);
+  render();
+}
+function selectRide(id) { state.selectedRideId = id; render(); }
+async function respondReq(reqId, status) { try { await req(`/ride-requests/${reqId}`, { method: "PATCH", body: JSON.stringify({ status }) }); await loadAll(); render(); toast("Request " + status.toLowerCase()); } catch (e) { toast(e.message, true); } }
+function speakAdminBrief() {
+  const ov = state.adminOverview || [];
+  const members = ov.reduce((a,x)=>a+x.members.length,0);
+  const avoided = Math.round(ov.reduce((a,x)=>a+(x.summary.avoided_emissions_kg||0),0));
+  const joined = ov.reduce((a,x)=>a+x.totalReg,0);
+  voiceSpeak(`Overall admin report across ${ov.length} communities. ${members} total members, ${joined} campaign registrations, and ${avoided} kilograms of verified avoided C O 2 e.`, true);
+  toast("Speaking cross-community admin overview...");
+}
+async function regenRecs() { try { await req(`/communities/${state.activeComm.id}/recommendations/generate`, { method: "POST" }); await loadAll(); render(); toast("Regenerated AI plan!", false, "AI plan updated. Top priority is " + (state.recs[0]?.title || "")); } catch (e) { toast(e.message, true); } }
+async function startAct(id) { try { await req(`/recommendations/${id}/actions`, { method: "POST", body: JSON.stringify({ evidence_note: "Started from dashboard" }) }); await loadAll(); render(); toast("Action PLANNED!", false, "Action added to your plan."); } catch (e) { toast(e.message, true); } }
+async function completeAct(id) { try { await req(`/actions/${id}/complete`, { method: "PATCH", body: JSON.stringify({ evidence_note: "Submitted for verification" }) }); await loadAll(); render(); toast("Marked COMPLETED!", false, "Action marked completed. Waiting for admin verification."); } catch (e) { toast(e.message, true); } }
+async function verifyAct(id, est) { try { await req(`/actions/${id}/verify`, { method: "PATCH", body: JSON.stringify({ verified_saving_kg: est, points_awarded: 60 }) }); await loadCommunities(); await loadAll(); render(); toast(`Verified! +${est} kg & +60 pts!`, false, `Action verified. ${Math.round(est)} kilograms avoided and 60 eco points awarded.`); } catch (e) { toast(e.message, true); } }
+async function reqSeat(id, hub) { try { await req(`/rides/${id}/requests`, { method: "POST", body: JSON.stringify({ pickup_hub: hub }) }); await loadAll(); render(); toast("Seat requested from " + hub + "!", false, "Seat requested from " + hub); } catch (e) { toast(e.message, true); } }
+async function confirmRide(id) { try { const res = await req(`/rides/${id}/confirm`, { method: "PATCH" }); await loadCommunities(); await loadAll(); render(); const m = res.status==="TWO_WAY_VERIFIED"?`Two-way verified! ${res.avoided_co2_kg} kg CO₂e avoided!`:"Confirmed your side — waiting for counterparty."; toast(m, false, res.status==="TWO_WAY_VERIFIED"?`Two-way carpool ride verified! ${res.avoided_co2_kg} kilograms avoided and eco points unlocked.`:"Your side of the trip is confirmed."); } catch (e) { toast(e.message, true); } }
+async function regEv(id, title="") { try { await req(`/events/${id}/register`, { method: "POST" }); await loadAll(); render(); toast("Joined campaign!", false, "You joined " + (title || "the campaign")); } catch (e) { toast(e.message, true); } }
+async function attEv(id, title="") { try { await req(`/events/${id}/attendance`, { method: "POST", body: JSON.stringify({}) }); await loadCommunities(); await loadAll(); render(); toast("Attendance recorded & points awarded!", false, "Attendance recorded for " + (title || "campaign") + ". Eco points awarded."); } catch (e) { toast(e.message, true); } }
+async function redeem(id) { try { const res = await req(`/rewards/${id}/redeem`, { method: "POST" }); await loadCommunities(); await loadAll(); render(); toast(`Voucher: ${res.voucher_code}`); } catch (e) { toast(e.message, true); } }
+async function approveMem(id) { try { await req(`/communities/${state.activeComm.id}/members/${id}`, { method: "PATCH", body: JSON.stringify({ status: "ACTIVE" }) }); await loadAll(); render(); toast("Member activated!"); } catch (e) { toast(e.message, true); } }
+async function updateSlider(k, v) { state.sliders[k] = Number(v); const cid = state.activeComm.id; state.scenario = await req(`/communities/${cid}/impact/scenario?carpool_adoption_pct=${state.sliders.carpool_adoption_pct}&electricity_cut_pct=${state.sliders.electricity_cut_pct}&waste_compost_pct=${state.sliders.waste_compost_pct}&water_cut_pct=${state.sliders.water_cut_pct}`); render(); }
+
+(async function boot() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  if (state.token) {
+    try { state.user = await req("/auth/me"); await loadCommunities(); await loadAll(); }
+    catch { state.token = ""; localStorage.removeItem("gc_token"); }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
