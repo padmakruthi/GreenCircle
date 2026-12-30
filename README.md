@@ -39,10 +39,10 @@ flowchart LR
 
 ## Team
 
-| Member | Role | Focus |
-| --- | --- | --- |
-| **B P S KRUTHI** | Backend, AI & Product Engineering | FastAPI architecture, carbon & recommendation engines, carpool matching, database schema |
-| **B NAVYA SRI** | Frontend, UI/UX & Community Experience | Design system, dashboards, carpool map UX, campaigns, analytics & pitch presentation |
+| Member | Department | Roll No | Role | Focus |
+| --- | --- | --- | --- | --- |
+| **B P S KRUTHI** | CSE | `24951A05E9` | Backend, AI & Product Engineering | FastAPI architecture, carbon & recommendation engines, carpool matching, database schema |
+| **B NAVYA SRI** | CSE | `24951A05M7` | Frontend, UI/UX & Community Experience | Design system, dashboards, carpool map UX, campaigns, analytics & pitch presentation |
 
 ---
 
@@ -177,5 +177,5 @@ Or click **`+ New Person`** on the login screen to register a fresh account live
 - [Carbon & AI Methodology](docs/methodology.md)
 
 <div align="center">
-  <sub>Built with purpose by <strong>B P S KRUTHI</strong> & <strong>B NAVYA SRI</strong> · GreenCircle — Awareness becomes action. Action becomes measurable impact.</sub>
+  <sub>Built with purpose by <strong>B P S KRUTHI</strong> (CSE · <code>24951A05E9</code>) & <strong>B NAVYA SRI</strong> (CSE · <code>24951A05M7</code>) · GreenCircle — Awareness becomes action. Action becomes measurable impact.</sub>
 </div>
